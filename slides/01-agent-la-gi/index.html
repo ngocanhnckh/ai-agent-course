@@ -305,6 +305,163 @@
     .np-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
     .np-body { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--fg-on-dk); margin: 0; }
 
+
+    /* ══════════════════════════════════════════════════════════════════
+       DECK KIT — reusable graphic components, tokens only, height-safe.
+       Injected into every lesson deck on top of the base engine (which
+       already provides: fig/g-* svg helpers, cmp table, score/bands,
+       pipeline, cards, quote). All heights are capped or naturally flow,
+       so nothing overflows a slide.
+       ══════════════════════════════════════════════════════════════════ */
+
+    /* ── big stat (breath slide) ───────────────────────────────────────── */
+    .stat-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(140px, 24vw, 330px); line-height: .82; letter-spacing: -.06em; color: var(--accent); margin: 0 0 18px; }
+    .stat-num .unit { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: .3em; letter-spacing: 0; vertical-align: .42em; margin-left: 6px; }
+    .stat-caption { font-family: var(--font-body); font-size: clamp(18px, 1.6vw, 25px); line-height: 1.4; max-width: 30ch; margin: 0 auto; color: var(--muted-on-dk); }
+    .slide.light .stat-caption { color: var(--muted); }
+
+    /* ── numbered anatomy list (N parts / steps / components) ──────────── */
+    .formula { width: 100%; max-width: 1060px; margin-top: clamp(14px, 2vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; position: relative; z-index: 2; }
+    .slide.dark .formula { border-color: var(--border-dk); }
+    .frow { display: grid; grid-template-columns: 60px 1.05fr 1.5fr; align-items: stretch; border-top: 1px solid var(--border); }
+    .slide.dark .frow { border-top-color: var(--border-dk); }
+    .frow:first-child { border-top: none; }
+    .fnum { font-family: var(--font-mono); font-size: 15px; color: var(--accent); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); background: var(--surface); }
+    .slide.dark .fnum { border-right-color: var(--border-dk); background: var(--surface-dk); }
+    .fname { padding: 12px 20px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.35vw, 20px); align-self: center; }
+    .fq { padding: 12px 20px; font-size: 13.5px; color: var(--muted); border-left: 1px solid var(--border); align-self: center; line-height: 1.4; }
+    .slide.dark .fq { color: var(--muted-on-dk); border-left-color: var(--border-dk); }
+    .fkey { margin-top: 14px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .05em; color: var(--accent); z-index: 2; position: relative; }
+
+    /* ── prompt / template mock (code-style card) ──────────────────────── */
+    .mock { width: 100%; max-width: 900px; margin-top: clamp(14px, 2vw, 28px); background: var(--surface-dk); border: 1px solid var(--border-dk); border-radius: var(--radius-md); padding: 24px 30px; font-family: var(--font-mono); font-size: 14.5px; line-height: 1.95; color: var(--fg-on-dk); position: relative; z-index: 2; }
+    .slide.light .mock { background: var(--surface); border-color: var(--border); color: var(--fg); }
+    .mock .k { color: var(--accent); }
+    .mock .ph { color: var(--muted-on-dk); }
+    .slide.light .mock .ph { color: var(--muted); }
+
+    /* ── comparison table — 2-column transform variant ─────────────────── */
+    .cmp--2 .cmp-row { grid-template-columns: 1fr 1.4fr; }
+
+    /* ── layered stack (e.g. 3-layer defence / verification) ───────────── */
+    .layers { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1000px; margin-top: clamp(14px, 2vw, 28px); position: relative; z-index: 2; }
+    .layer { display: grid; grid-template-columns: 56px 1fr; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+    .slide.dark .layer { border-color: var(--border-dk); background: var(--surface-dk); }
+    .layer-n { align-self: stretch; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 15px; color: var(--bg); background: var(--accent); }
+    .layer-b { padding: 16px 22px; }
+    .layer-b h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(16px, 1.5vw, 21px); margin: 0 0 4px; letter-spacing: -.01em; }
+    .layer-b p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .slide.dark .layer-b p { color: var(--muted-on-dk); }
+    /* fade the accent down the stack: put class layer--2 / layer--3 on rows */
+    .layer--2 .layer-n { background: color-mix(in oklab, var(--accent), transparent 40%); }
+    .layer--3 .layer-n { background: color-mix(in oklab, var(--accent), transparent 68%); color: var(--fg); }
+
+    /* ── two-column before/after or pro/con ────────────────────────────── */
+    .vs { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); width: 100%; max-width: 1040px; margin-top: clamp(14px, 2vw, 28px); position: relative; z-index: 2; }
+    .vs-col { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px 24px; background: var(--surface); }
+    .slide.dark .vs-col { border-color: var(--border-dk); background: var(--surface-dk); }
+    .vs-col.on { border-color: color-mix(in oklab, var(--accent), transparent 45%); }
+    .vs-h { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+    .slide.dark .vs-h { color: var(--muted-on-dk); }
+    .vs-col.on .vs-h { color: var(--accent); }
+    .vs-item { font-size: 15px; line-height: 1.5; margin: 0 0 10px; padding-left: 18px; position: relative; color: var(--fg); }
+    .slide.dark .vs-item { color: var(--fg-on-dk); }
+    .vs-item::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .vs-item:last-child { margin-bottom: 0; }
+
+    /* ── small metric row (up to 4 KPIs) ───────────────────────────────── */
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 32px); width: 100%; max-width: 1000px; margin-top: clamp(18px, 2.4vw, 36px); position: relative; z-index: 2; }
+    .kpi { border-top: 2px solid var(--accent); padding-top: 16px; }
+    .kpi-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.03em; color: var(--accent); }
+    .kpi-num .u { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: .34em; vertical-align: .3em; margin-left: 3px; }
+    .kpi-lbl { margin-top: 10px; font-size: 14.5px; line-height: 1.4; color: var(--muted); max-width: 24ch; }
+    .slide.dark .kpi-lbl { color: var(--muted-on-dk); }
+
+    /* ── checklist (definition of done / criteria) ─────────────────────── */
+    .clist { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; width: 100%; max-width: 1040px; margin-top: clamp(16px, 2vw, 30px); position: relative; z-index: 2; }
+    .citem { display: grid; grid-template-columns: 26px 1fr; align-items: start; gap: 4px; font-size: 15.5px; line-height: 1.45; color: var(--fg); }
+    .slide.dark .citem { color: var(--fg-on-dk); }
+    .citem::before { content: "✓"; font-family: var(--font-mono); color: var(--accent); font-size: 15px; line-height: 1.5; }
+
+    /* ── callout (highlighted principle / warning) ─────────────────────── */
+    .callout { width: 100%; max-width: 960px; margin-top: clamp(16px, 2vw, 30px); border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 20px 26px; position: relative; z-index: 2; }
+    .callout-k { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 8px; }
+    .callout p { margin: 0; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.5; color: var(--fg); }
+    .slide.dark .callout p { color: var(--fg-on-dk); }
+
+    /* ── tag list (topics / scope) ─────────────────────────────────────── */
+    .taglist { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(20px, 2.6vw, 40px); max-width: 74ch; position: relative; z-index: 2; }
+    .tag { font-family: var(--font-mono); font-size: 14px; letter-spacing: .02em; padding: 11px 20px; border-radius: var(--radius-pill); border: 1px solid var(--border); color: var(--fg); transition: border-color var(--motion-base), color var(--motion-base); }
+    .slide.dark .tag { border-color: var(--border-dk); color: var(--fg-on-dk); }
+    .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── name grid (tools / stack cells) ───────────────────────────────── */
+    .namegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; width: 100%; max-width: 1120px; margin-top: clamp(20px, 2.6vw, 40px); background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; position: relative; z-index: 2; }
+    .slide.dark .namegrid { background: var(--border-dk); border-color: var(--border-dk); }
+    .name { background: var(--bg); padding: 22px 20px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.4vw, 20px); letter-spacing: -.01em; display: flex; flex-direction: column; gap: 8px; }
+    .slide.dark .name { background: var(--paper-dk); }
+    .name span { font-family: var(--font-mono); font-weight: 400; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+
+    /* ── contact strip (close slide) ───────────────────────────────────── */
+    .contact { display: flex; gap: clamp(20px, 3vw, 40px); flex-wrap: wrap; justify-content: center; margin-top: clamp(28px, 3vw, 40px); font-family: var(--font-mono); font-size: 14px; letter-spacing: .04em; color: var(--muted-on-dk); position: relative; z-index: 2; }
+    .slide.light .contact { color: var(--muted); }
+    .accentlink { color: var(--accent); }
+
+    /* ── kit responsive collapse ───────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .namegrid { grid-template-columns: repeat(2, 1fr); }
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .vs, .clist, .kpis, .namegrid { grid-template-columns: 1fr; }
+      .frow { grid-template-columns: 48px 1fr; }
+      .frow .fq { display: none; }
+    }
+
+    /* ══ QUIZ — interactive self-check, tokens only, height-safe ═══════ */
+    .quiz { width: 100%; max-width: 1080px; margin-top: clamp(12px, 1.8vw, 24px); display: flex; flex-direction: column; gap: clamp(10px, 1.3vw, 16px); position: relative; z-index: 2; }
+    .q { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); padding: 15px 20px 14px; transition: border-color .25s var(--ease); }
+    .slide.dark .q { border-color: var(--border-dk); background: var(--surface-dk); }
+    .q-text { margin: 0 0 11px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.3; letter-spacing: -.01em; }
+    .q-text .qn { font-family: var(--font-mono); font-weight: 400; font-size: .78em; color: var(--accent); margin-right: 9px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt {
+      font-family: var(--font-body); font-size: 14px; line-height: 1.35; text-align: left;
+      padding: 9px 15px; border-radius: var(--radius-sm); cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      transition: border-color .18s var(--ease), background .18s var(--ease), color .18s var(--ease);
+    }
+    .slide.dark .opt { border-color: var(--border-dk); background: var(--paper-dk); color: var(--fg-on-dk); }
+    .opt:hover:not([disabled]) { border-color: var(--accent); color: var(--accent); }
+    .opt[disabled] { cursor: default; }
+    .opt.is-right { border-color: var(--accent); background: var(--accent); color: var(--bg); font-weight: 500; }
+    .opt.is-wrong { border-color: color-mix(in oklab, var(--fg), transparent 55%); opacity: .5; text-decoration: line-through; }
+    .opt.is-miss  { border-color: var(--accent); color: var(--accent); }
+    .q-why {
+      margin: 0; max-height: 0; overflow: hidden; opacity: 0;
+      font-size: 13.5px; line-height: 1.5; color: var(--muted);
+      border-left: 2px solid var(--accent); padding-left: 0;
+      transition: max-height .3s var(--ease), opacity .3s var(--ease), margin .3s var(--ease), padding .3s var(--ease);
+    }
+    .slide.dark .q-why { color: var(--muted-on-dk); }
+    .q.answered .q-why { max-height: 140px; opacity: 1; margin-top: 12px; padding-left: 13px; }
+    .q-why b { color: var(--accent); font-weight: 500; }
+
+    /* score pill */
+    .quiz-score {
+      margin-top: clamp(10px, 1.4vw, 18px); align-self: flex-start;
+      font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius-pill); padding: 8px 18px;
+      transition: color .25s var(--ease), border-color .25s var(--ease);
+    }
+    .slide.dark .quiz-score { color: var(--muted-on-dk); border-color: var(--border-dk); }
+    .quiz-score.done { color: var(--accent); border-color: var(--accent); border-style: solid; }
+
+    @media (max-width: 700px) {
+      .opts { flex-direction: column; }
+      .opt { width: 100%; }
+    }
+
     /* ── responsive ──────────────────────────────────────────────────── */
     @media (max-width: 900px) {
       .grid.cols-3, .grid.cols-4, .pipeline { grid-template-columns: repeat(2, 1fr); }
@@ -605,6 +762,49 @@
   </section>
 
   <!-- 11 · MANG VỀ / CLOSE ───────────────────────────────────────────── -->
+    <!-- 11 · QUIZ ──────────────────────────────────────────────────── -->
+  <section class="slide light" data-section="Tự kiểm tra" data-screen-label="11 Quiz"
+    data-notes="Cho lớp làm quiz tại chỗ, mỗi câu 30 giây rồi bấm đáp án. Câu 1 kiểm định nghĩa agent, câu 2 kiểm hiểu về ảo giác, câu 3 kiểm quy tắc chấm điểm việc. Nếu nhiều người sai câu 3, quay lại slide chấm điểm.">
+    <span class="ghost">11</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">11</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Tự kiểm tra · 3 câu</p>
+    <h2 class="h-md reveal" style="--d:1">Kiểm lại trước khi <em>sang</em> bài sau</h2>
+    <div class="quiz reveal" style="--d:2" data-quiz>
+
+      <div class="q" data-answer="c">
+        <p class="q-text"><span class="qn">01</span>Điều gì khiến một agent khác một chatbot thuần?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Nó dùng mô hình ngôn ngữ mới hơn</button>
+          <button class="opt" data-opt="b">Nó trả lời dài và chi tiết hơn</button>
+          <button class="opt" data-opt="c">Nó dùng được công cụ, tự chọn công cụ, và làm nhiều bước</button>
+        </div>
+        <p class="q-why"><b>Đúng: C.</b> Agent = mô hình ngôn ngữ + công cụ + quyền tự chọn công cụ + khả năng làm nhiều bước liên tiếp. Độ dài câu trả lời không liên quan.</p>
+      </div>
+
+      <div class="q" data-answer="b">
+        <p class="q-text"><span class="qn">02</span>Vì sao mô hình ngôn ngữ hay bịa số liệu một cách rất tự tin?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Vì nó cố tình giấu chỗ nó không biết</button>
+          <button class="opt" data-opt="b">Vì nó đoán chữ tiếp theo, và không có "giọng do dự" khi sai</button>
+          <button class="opt" data-opt="c">Vì dữ liệu công ty bạn chưa được cập nhật</button>
+        </div>
+        <p class="q-why"><b>Đúng: B.</b> Nó là cỗ máy đoán chữ, nên số tự nhớ thường sai — và nó nói sai y như nói đúng. Đó là lý do phải cho nó nguồn để tra (bài 07) và phải kiểm chứng (bài 17).</p>
+      </div>
+
+      <div class="q" data-answer="a">
+        <p class="q-text"><span class="qn">03</span>Một việc: lặp lại hằng tuần (3), tả rõ được (3), nhưng gửi thẳng cho khách (1). Bạn làm gì?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Giao, nhưng bắt buộc bạn duyệt trước khi gửi</button>
+          <button class="opt" data-opt="b">Không giao, vì rủi ro chỉ được 1 điểm</button>
+          <button class="opt" data-opt="c">Giao hẳn cho agent tự gửi để tiết kiệm thời gian</button>
+        </div>
+        <p class="q-why"><b>Đúng: A.</b> Tổng 7 điểm nên vẫn giao được, nhưng rủi ro 1 điểm nghĩa là gửi ra ngoài — mọi thứ đi ra khỏi công ty đều phải qua mắt bạn trước.</p>
+      </div>
+
+      <div class="quiz-score" data-score></div>
+    </div>
+  </section>
+
   <section class="slide hero dark center" data-section="Mang về" data-screen-label="11 Close"
     data-notes="Chốt bài. Bốn ý mang về, và một hành động cụ thể: bắt đầu từ việc lặp lại, rõ ràng, rủi ro thấp. Bài tiếp theo là bản đồ một công cụ AI agent — các khối chức năng chung mà công cụ nào cũng có.">
     <canvas class="field" aria-hidden="true"></canvas>
@@ -621,7 +821,7 @@
   <div class="deck-progress" id="deck-progress" aria-hidden="true"></div>
   <div class="brandbar" aria-hidden="true">
     <div class="brand"><span class="sq"></span>AI Agent · Người đi làm</div>
-    <div class="brand-meta"><span id="deck-section">Nền tảng</span><span class="sep">/</span><span id="deck-counter">01 / 11</span></div>
+    <div class="brand-meta"><span id="deck-section">Nền tảng</span><span class="sep">/</span><span id="deck-counter">01 / 12</span></div>
   </div>
 
   <!-- speaker-notes panel -->
@@ -873,6 +1073,70 @@
       }
       window.addEventListener('keydown', onKey, true);
       document.addEventListener('keydown', onKey, true);
+    })();
+  </script>
+  <script>
+    /* ── QUIZ module (additive; does not touch the deck nav engine) ────
+       Markup contract:
+         <div class="quiz" data-quiz>
+           <div class="q" data-answer="b">
+             <p class="q-text"><span class="qn">01</span>Câu hỏi?</p>
+             <div class="opts">
+               <button class="opt" data-opt="a">…</button>
+               <button class="opt" data-opt="b">…</button>
+             </div>
+             <p class="q-why">Giải thích…</p>
+           </div>
+           <div class="quiz-score" data-score>…</div>
+         </div>
+       Click an option → lock that question, mark right/wrong, reveal why,
+       update the score pill. Keyboard nav of the deck is untouched.        */
+    (function () {
+      var quizzes = [].slice.call(document.querySelectorAll('[data-quiz]'));
+      if (!quizzes.length) return;
+
+      quizzes.forEach(function (quiz) {
+        var qs      = [].slice.call(quiz.querySelectorAll('.q'));
+        var scoreEl = quiz.querySelector('[data-score]');
+        var total   = qs.length;
+        var done    = 0, right = 0;
+
+        function renderScore() {
+          if (!scoreEl) return;
+          if (done === 0) { scoreEl.textContent = 'Chọn đáp án · 0/' + total; return; }
+          scoreEl.textContent = 'Đúng ' + right + '/' + done + ' · còn ' + (total - done) + ' câu';
+          if (done === total) {
+            scoreEl.classList.add('done');
+            scoreEl.textContent = 'Kết quả: đúng ' + right + '/' + total +
+              (right === total ? ' · trọn vẹn' : '');
+          }
+        }
+        renderScore();
+
+        qs.forEach(function (q) {
+          var answer = (q.getAttribute('data-answer') || '').trim();
+          var opts   = [].slice.call(q.querySelectorAll('.opt'));
+
+          opts.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (q.classList.contains('answered')) return;
+              q.classList.add('answered');
+
+              var picked = btn.getAttribute('data-opt');
+              var isRight = picked === answer;
+              done++; if (isRight) right++;
+
+              opts.forEach(function (o) {
+                o.setAttribute('disabled', 'disabled');
+                var v = o.getAttribute('data-opt');
+                if (v === answer)      o.classList.add(isRight ? 'is-right' : 'is-miss');
+                else if (v === picked) o.classList.add('is-wrong');
+              });
+              renderScore();
+            });
+          });
+        });
+      });
     })();
   </script>
 </body>

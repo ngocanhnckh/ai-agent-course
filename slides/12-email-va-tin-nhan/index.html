@@ -418,6 +418,50 @@
       .frow .fq { display: none; }
     }
 
+    /* ══ QUIZ — interactive self-check, tokens only, height-safe ═══════ */
+    .quiz { width: 100%; max-width: 1080px; margin-top: clamp(12px, 1.8vw, 24px); display: flex; flex-direction: column; gap: clamp(10px, 1.3vw, 16px); position: relative; z-index: 2; }
+    .q { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); padding: 15px 20px 14px; transition: border-color .25s var(--ease); }
+    .slide.dark .q { border-color: var(--border-dk); background: var(--surface-dk); }
+    .q-text { margin: 0 0 11px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.3; letter-spacing: -.01em; }
+    .q-text .qn { font-family: var(--font-mono); font-weight: 400; font-size: .78em; color: var(--accent); margin-right: 9px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt {
+      font-family: var(--font-body); font-size: 14px; line-height: 1.35; text-align: left;
+      padding: 9px 15px; border-radius: var(--radius-sm); cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      transition: border-color .18s var(--ease), background .18s var(--ease), color .18s var(--ease);
+    }
+    .slide.dark .opt { border-color: var(--border-dk); background: var(--paper-dk); color: var(--fg-on-dk); }
+    .opt:hover:not([disabled]) { border-color: var(--accent); color: var(--accent); }
+    .opt[disabled] { cursor: default; }
+    .opt.is-right { border-color: var(--accent); background: var(--accent); color: var(--bg); font-weight: 500; }
+    .opt.is-wrong { border-color: color-mix(in oklab, var(--fg), transparent 55%); opacity: .5; text-decoration: line-through; }
+    .opt.is-miss  { border-color: var(--accent); color: var(--accent); }
+    .q-why {
+      margin: 0; max-height: 0; overflow: hidden; opacity: 0;
+      font-size: 13.5px; line-height: 1.5; color: var(--muted);
+      border-left: 2px solid var(--accent); padding-left: 0;
+      transition: max-height .3s var(--ease), opacity .3s var(--ease), margin .3s var(--ease), padding .3s var(--ease);
+    }
+    .slide.dark .q-why { color: var(--muted-on-dk); }
+    .q.answered .q-why { max-height: 140px; opacity: 1; margin-top: 12px; padding-left: 13px; }
+    .q-why b { color: var(--accent); font-weight: 500; }
+
+    /* score pill */
+    .quiz-score {
+      margin-top: clamp(10px, 1.4vw, 18px); align-self: flex-start;
+      font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius-pill); padding: 8px 18px;
+      transition: color .25s var(--ease), border-color .25s var(--ease);
+    }
+    .slide.dark .quiz-score { color: var(--muted-on-dk); border-color: var(--border-dk); }
+    .quiz-score.done { color: var(--accent); border-color: var(--accent); border-style: solid; }
+
+    @media (max-width: 700px) {
+      .opts { flex-direction: column; }
+      .opt { width: 100%; }
+    }
+
     /* ── responsive ──────────────────────────────────────────────────── */
     @media (max-width: 900px) {
       .grid.cols-3, .grid.cols-4, .pipeline { grid-template-columns: repeat(2, 1fr); }
@@ -615,6 +659,49 @@
   </section>
 
   <!-- 12 · MANG VỀ / CLOSE ───────────────────────────────────────────── -->
+    <!-- 12 · QUIZ ──────────────────────────────────────────────────── -->
+  <section class="slide light" data-section="Tự kiểm tra" data-screen-label="12 Quiz"
+    data-notes="Cho lớp làm tại chỗ, mỗi câu 30 giây rồi bấm đáp án. Câu 1 kiểm khác biệt giữa danh nghĩa bot và gửi thay bạn. Câu 2 kiểm quy tắc nội dung nhạy cảm thì tự bạn gửi. Câu 3 kiểm hiểu biết về giới hạn lịch sử của ứng dụng nhắn tin. Nếu nhiều người sai câu 1, quay lại slide hai danh nghĩa gửi.">
+    <span class="ghost">12</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">12</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Tự kiểm tra · 3 câu</p>
+    <h2 class="h-md reveal" style="--d:1">Thứ đi ra ngoài dưới <em>tên</em> bạn</h2>
+    <div class="quiz reveal" style="--d:2" data-quiz>
+
+      <div class="q" data-answer="c">
+        <p class="q-text"><span class="qn">01</span>Bạn muốn nhắn cho anh Quang và muốn anh ấy thấy chính bạn là người gửi. Bạn phải làm gì?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Không cần gì thêm, mặc định luôn gửi dưới tên bạn</button>
+          <button class="opt" data-opt="b">Ký tên bạn ở cuối nội dung tin nhắn</button>
+          <button class="opt" data-opt="c">Nói rõ "nhắn thay tôi" hoặc "nhân danh tôi"</button>
+        </div>
+        <p class="q-why"><b>Đúng: C.</b> Mặc định là danh nghĩa bot, người nhận biết là máy gửi. Chỉ khi có chữ "thay tôi" thì tin mới hiện tên bạn — và đó là mức rủi ro cao nhất.</p>
+      </div>
+
+      <div class="q" data-answer="a">
+        <p class="q-text"><span class="qn">02</span>Bạn cần gửi thư từ chối giảm giá cho một khách lớn. Cách làm an toàn nhất?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Agent soạn nháp, bạn copy và tự gửi từ hộp thư của bạn</button>
+          <button class="opt" data-opt="b">Cho agent gửi thay bạn, rồi bạn mở kiểm sau khi gửi</button>
+          <button class="opt" data-opt="c">Cho agent gửi bằng danh nghĩa bot để bạn không chịu trách nhiệm</button>
+        </div>
+        <p class="q-why"><b>Đúng: A.</b> Nội dung liên quan tiền, hợp đồng, từ chối hay xin lỗi khách lớn thì để agent soạn còn bạn tự gửi. Chậm hơn 30 giây, an toàn hơn nhiều.</p>
+      </div>
+
+      <div class="q" data-answer="b">
+        <p class="q-text"><span class="qn">03</span>Vừa kết nối ứng dụng nhắn tin, bạn hỏi "tuần trước khách nói gì". Agent nói không có dữ liệu. Vì sao?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Nó đang bịa lý do để né việc, cần hỏi lại lần nữa</button>
+          <button class="opt" data-opt="b">Nền tảng chỉ cho thấy tin từ lúc kết nối, không lấy lịch sử cũ</button>
+          <button class="opt" data-opt="c">Quyền kết nối đã hết hạn, phải kết nối lại từ đầu</button>
+        </div>
+        <p class="q-why"><b>Đúng: B.</b> Đây là giới hạn của nền tảng, không phải lỗi agent. Việc nó nói thẳng là không có dữ liệu thay vì bịa một bản tóm tắt chính là hành vi đúng.</p>
+      </div>
+
+      <div class="quiz-score" data-score></div>
+    </div>
+  </section>
+
   <section class="slide hero dark center" data-section="Mang về" data-screen-label="12 Close"
     data-notes="Chốt bài. Một câu buổi sáng thay cho 50 phút đọc hộp thư, nhưng phải nêu tiêu chí phân loại của bạn. Luôn thêm 'nếu không truy cập được thì nói thẳng'. Mặc định là soạn nháp, việc gửi do bạn xác nhận từng lần. Bài tiếp theo: gom mọi việc về một bảng nhiệm vụ.">
     <canvas class="field" aria-hidden="true"></canvas>
@@ -631,7 +718,7 @@
   <div class="deck-progress" id="deck-progress" aria-hidden="true"></div>
   <div class="brandbar" aria-hidden="true">
     <div class="brand"><span class="sq"></span>AI Agent · Người đi làm</div>
-    <div class="brand-meta"><span id="deck-section">Nền tảng</span><span class="sep">/</span><span id="deck-counter">01 / 12</span></div>
+    <div class="brand-meta"><span id="deck-section">Nền tảng</span><span class="sep">/</span><span id="deck-counter">01 / 13</span></div>
   </div>
 
   <!-- speaker-notes panel -->
@@ -883,6 +970,70 @@
       }
       window.addEventListener('keydown', onKey, true);
       document.addEventListener('keydown', onKey, true);
+    })();
+  </script>
+  <script>
+    /* ── QUIZ module (additive; does not touch the deck nav engine) ────
+       Markup contract:
+         <div class="quiz" data-quiz>
+           <div class="q" data-answer="b">
+             <p class="q-text"><span class="qn">01</span>Câu hỏi?</p>
+             <div class="opts">
+               <button class="opt" data-opt="a">…</button>
+               <button class="opt" data-opt="b">…</button>
+             </div>
+             <p class="q-why">Giải thích…</p>
+           </div>
+           <div class="quiz-score" data-score>…</div>
+         </div>
+       Click an option → lock that question, mark right/wrong, reveal why,
+       update the score pill. Keyboard nav of the deck is untouched.        */
+    (function () {
+      var quizzes = [].slice.call(document.querySelectorAll('[data-quiz]'));
+      if (!quizzes.length) return;
+
+      quizzes.forEach(function (quiz) {
+        var qs      = [].slice.call(quiz.querySelectorAll('.q'));
+        var scoreEl = quiz.querySelector('[data-score]');
+        var total   = qs.length;
+        var done    = 0, right = 0;
+
+        function renderScore() {
+          if (!scoreEl) return;
+          if (done === 0) { scoreEl.textContent = 'Chọn đáp án · 0/' + total; return; }
+          scoreEl.textContent = 'Đúng ' + right + '/' + done + ' · còn ' + (total - done) + ' câu';
+          if (done === total) {
+            scoreEl.classList.add('done');
+            scoreEl.textContent = 'Kết quả: đúng ' + right + '/' + total +
+              (right === total ? ' · trọn vẹn' : '');
+          }
+        }
+        renderScore();
+
+        qs.forEach(function (q) {
+          var answer = (q.getAttribute('data-answer') || '').trim();
+          var opts   = [].slice.call(q.querySelectorAll('.opt'));
+
+          opts.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (q.classList.contains('answered')) return;
+              q.classList.add('answered');
+
+              var picked = btn.getAttribute('data-opt');
+              var isRight = picked === answer;
+              done++; if (isRight) right++;
+
+              opts.forEach(function (o) {
+                o.setAttribute('disabled', 'disabled');
+                var v = o.getAttribute('data-opt');
+                if (v === answer)      o.classList.add(isRight ? 'is-right' : 'is-miss');
+                else if (v === picked) o.classList.add('is-wrong');
+              });
+              renderScore();
+            });
+          });
+        });
+      });
     })();
   </script>
 </body>

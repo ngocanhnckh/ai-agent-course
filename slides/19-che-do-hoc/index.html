@@ -418,6 +418,50 @@
       .frow .fq { display: none; }
     }
 
+    /* ══ QUIZ — interactive self-check, tokens only, height-safe ═══════ */
+    .quiz { width: 100%; max-width: 1080px; margin-top: clamp(12px, 1.8vw, 24px); display: flex; flex-direction: column; gap: clamp(10px, 1.3vw, 16px); position: relative; z-index: 2; }
+    .q { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); padding: 15px 20px 14px; transition: border-color .25s var(--ease); }
+    .slide.dark .q { border-color: var(--border-dk); background: var(--surface-dk); }
+    .q-text { margin: 0 0 11px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.3; letter-spacing: -.01em; }
+    .q-text .qn { font-family: var(--font-mono); font-weight: 400; font-size: .78em; color: var(--accent); margin-right: 9px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt {
+      font-family: var(--font-body); font-size: 14px; line-height: 1.35; text-align: left;
+      padding: 9px 15px; border-radius: var(--radius-sm); cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      transition: border-color .18s var(--ease), background .18s var(--ease), color .18s var(--ease);
+    }
+    .slide.dark .opt { border-color: var(--border-dk); background: var(--paper-dk); color: var(--fg-on-dk); }
+    .opt:hover:not([disabled]) { border-color: var(--accent); color: var(--accent); }
+    .opt[disabled] { cursor: default; }
+    .opt.is-right { border-color: var(--accent); background: var(--accent); color: var(--bg); font-weight: 500; }
+    .opt.is-wrong { border-color: color-mix(in oklab, var(--fg), transparent 55%); opacity: .5; text-decoration: line-through; }
+    .opt.is-miss  { border-color: var(--accent); color: var(--accent); }
+    .q-why {
+      margin: 0; max-height: 0; overflow: hidden; opacity: 0;
+      font-size: 13.5px; line-height: 1.5; color: var(--muted);
+      border-left: 2px solid var(--accent); padding-left: 0;
+      transition: max-height .3s var(--ease), opacity .3s var(--ease), margin .3s var(--ease), padding .3s var(--ease);
+    }
+    .slide.dark .q-why { color: var(--muted-on-dk); }
+    .q.answered .q-why { max-height: 140px; opacity: 1; margin-top: 12px; padding-left: 13px; }
+    .q-why b { color: var(--accent); font-weight: 500; }
+
+    /* score pill */
+    .quiz-score {
+      margin-top: clamp(10px, 1.4vw, 18px); align-self: flex-start;
+      font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius-pill); padding: 8px 18px;
+      transition: color .25s var(--ease), border-color .25s var(--ease);
+    }
+    .slide.dark .quiz-score { color: var(--muted-on-dk); border-color: var(--border-dk); }
+    .quiz-score.done { color: var(--accent); border-color: var(--accent); border-style: solid; }
+
+    @media (max-width: 700px) {
+      .opts { flex-direction: column; }
+      .opt { width: 100%; }
+    }
+
     /* ── responsive ──────────────────────────────────────────────────── */
     @media (max-width: 900px) {
       .grid.cols-3, .grid.cols-4, .pipeline { grid-template-columns: repeat(2, 1fr); }
@@ -630,6 +674,49 @@
   </section>
 
   <!-- 11 · MANG VỀ / CLOSE ───────────────────────────────────────────── -->
+    <!-- 11 · QUIZ ──────────────────────────────────────────────────── -->
+  <section class="slide light" data-section="Tự kiểm tra" data-screen-label="11 Quiz"
+    data-notes="Cho lớp làm tại chỗ, mỗi câu 30 giây rồi bấm đáp án. Câu 1 kiểm lựa chọn ai sẽ học ở lần đầu, câu 2 kiểm vai trò của ô Hướng dẫn thêm, câu 3 kiểm việc xét duyệt sau khi học và lịch dọn. Nếu nhiều người sai câu 3, quay lại slide ba việc kiểm.">
+    <span class="ghost">11</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">11</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Tự kiểm tra · 3 câu</p>
+    <h2 class="h-md reveal" style="--d:1">Học xong rồi phải <em>dọn</em></h2>
+    <div class="quiz reveal" style="--d:2" data-quiz>
+
+      <div class="q" data-answer="b">
+        <p class="q-text"><span class="qn">01</span>Lần đầu chạy chế độ học cho kênh chat của một dự án chung, bạn chọn ai sẽ học?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Nhóm của bạn, vì cả đội cần kiến thức đó</button>
+          <button class="opt" data-opt="b">Bạn, chạy thử và kiểm kết quả rồi mới chạy cho nhóm</button>
+          <button class="opt" data-opt="c">Cả tổ chức, cho đỡ phải chạy lại nhiều lần</button>
+        </div>
+        <p class="q-why"><b>Đúng: B.</b> Kết quả ghi vào bộ nhớ dùng chung sẽ ảnh hưởng câu trả lời của mọi người, nên không thử nghiệm ở đó. Chạy cho bạn trước, kiểm rồi mới mở rộng.</p>
+      </div>
+
+      <div class="q" data-answer="c">
+        <p class="q-text"><span class="qn">02</span>Học xong nhưng ghi chú lộn xộn, gộp cả tin nhắn xã giao. Sửa ở đâu trước?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Đổi sang mô hình mạnh hơn rồi chạy lại</button>
+          <button class="opt" data-opt="b">Tăng khoảng thời gian lên 12 tháng cho đủ ngữ cảnh</button>
+          <button class="opt" data-opt="c">Điền ô Hướng dẫn thêm: tập trung gì, bỏ gì, xếp thế nào</button>
+        </div>
+        <p class="q-why"><b>Đúng: C.</b> Ô Hướng dẫn thêm là chỗ đổi chất lượng nhiều nhất. Khoảng dài hơn chỉ làm loãng kết quả, còn mô hình nên để mặc định.</p>
+      </div>
+
+      <div class="q" data-answer="a">
+        <p class="q-text"><span class="qn">03</span>Bạn đặt lịch học hằng tuần cho kênh dự án. Còn thiếu việc gì?</p>
+        <div class="opts">
+          <button class="opt" data-opt="a">Một lời nhắc hằng tháng để dọn bộ nhớ và xét duyệt</button>
+          <button class="opt" data-opt="b">Không thiếu gì, chạy tự động là xong</button>
+          <button class="opt" data-opt="c">Đổi lịch sang hằng giờ để bộ nhớ luôn mới nhất</button>
+        </div>
+        <p class="q-why"><b>Đúng: A.</b> Có lịch học thì phải có lịch dọn. Học đều mà không ai xét duyệt thì sau vài tháng bộ nhớ đầy dữ kiện cũ và sai, và mọi câu trả lời lệch theo.</p>
+      </div>
+
+      <div class="quiz-score" data-score></div>
+    </div>
+  </section>
+
   <section class="slide hero dark center" data-section="Mang về" data-screen-label="11 Close"
     data-notes="Chốt bài. Kho tri thức là tủ tài liệu để tra; chế độ học là ngồi đọc và ghi bài. Lần đầu chạy cho bạn, không chạy cho nhóm. Ô Hướng dẫn thêm là chỗ đổi chất lượng nhiều nhất. Học xong là phải xét duyệt bộ nhớ, ghi chú, kỹ năng. Có lịch học thì phải có lịch dọn. Bài tiếp theo: chọn và chuyển giữa các công cụ AI.">
     <canvas class="field" aria-hidden="true"></canvas>
@@ -646,7 +733,7 @@
   <div class="deck-progress" id="deck-progress" aria-hidden="true"></div>
   <div class="brandbar" aria-hidden="true">
     <div class="brand"><span class="sq"></span>AI Agent · Người đi làm</div>
-    <div class="brand-meta"><span id="deck-section">Nền tảng</span><span class="sep">/</span><span id="deck-counter">01 / 11</span></div>
+    <div class="brand-meta"><span id="deck-section">Nền tảng</span><span class="sep">/</span><span id="deck-counter">01 / 12</span></div>
   </div>
 
   <!-- speaker-notes panel -->
@@ -898,6 +985,70 @@
       }
       window.addEventListener('keydown', onKey, true);
       document.addEventListener('keydown', onKey, true);
+    })();
+  </script>
+  <script>
+    /* ── QUIZ module (additive; does not touch the deck nav engine) ────
+       Markup contract:
+         <div class="quiz" data-quiz>
+           <div class="q" data-answer="b">
+             <p class="q-text"><span class="qn">01</span>Câu hỏi?</p>
+             <div class="opts">
+               <button class="opt" data-opt="a">…</button>
+               <button class="opt" data-opt="b">…</button>
+             </div>
+             <p class="q-why">Giải thích…</p>
+           </div>
+           <div class="quiz-score" data-score>…</div>
+         </div>
+       Click an option → lock that question, mark right/wrong, reveal why,
+       update the score pill. Keyboard nav of the deck is untouched.        */
+    (function () {
+      var quizzes = [].slice.call(document.querySelectorAll('[data-quiz]'));
+      if (!quizzes.length) return;
+
+      quizzes.forEach(function (quiz) {
+        var qs      = [].slice.call(quiz.querySelectorAll('.q'));
+        var scoreEl = quiz.querySelector('[data-score]');
+        var total   = qs.length;
+        var done    = 0, right = 0;
+
+        function renderScore() {
+          if (!scoreEl) return;
+          if (done === 0) { scoreEl.textContent = 'Chọn đáp án · 0/' + total; return; }
+          scoreEl.textContent = 'Đúng ' + right + '/' + done + ' · còn ' + (total - done) + ' câu';
+          if (done === total) {
+            scoreEl.classList.add('done');
+            scoreEl.textContent = 'Kết quả: đúng ' + right + '/' + total +
+              (right === total ? ' · trọn vẹn' : '');
+          }
+        }
+        renderScore();
+
+        qs.forEach(function (q) {
+          var answer = (q.getAttribute('data-answer') || '').trim();
+          var opts   = [].slice.call(q.querySelectorAll('.opt'));
+
+          opts.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (q.classList.contains('answered')) return;
+              q.classList.add('answered');
+
+              var picked = btn.getAttribute('data-opt');
+              var isRight = picked === answer;
+              done++; if (isRight) right++;
+
+              opts.forEach(function (o) {
+                o.setAttribute('disabled', 'disabled');
+                var v = o.getAttribute('data-opt');
+                if (v === answer)      o.classList.add(isRight ? 'is-right' : 'is-miss');
+                else if (v === picked) o.classList.add('is-wrong');
+              });
+              renderScore();
+            });
+          });
+        });
+      });
     })();
   </script>
 </body>

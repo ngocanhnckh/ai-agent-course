@@ -15,6 +15,16 @@ bằng trình duyệt là chạy được, không cần cài gì.
 
 Deck ghi nhớ vị trí bạn đang xem, nên mở lại là quay về đúng slide cũ.
 
+## Quiz
+
+Mỗi bài có một slide **quiz** ở gần cuối, gồm 3 câu trắc nghiệm. Bấm vào một phương án là
+biết ngay đúng hay sai: phương án đúng sáng lên, phương án sai bị gạch đi, và phần giải thích
+hiện ra nói rõ **vì sao**. Ô kết quả ở dưới đếm số câu đúng.
+
+Dùng trên lớp: cho học viên 30 giây mỗi câu rồi bấm đáp án cùng nhau. Nếu nhiều người sai
+cùng một câu, quay lại đúng slide mà câu đó kiểm — phần ghi chú người trình bày (phím `N`)
+có nói rõ nên quay lại slide nào.
+
 ## Danh sách
 
 | Bài | Chủ đề | Slide |
