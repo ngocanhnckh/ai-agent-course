@@ -1,0 +1,869 @@
+<!doctype html>
+<!-- Editorial Deck — Lesson 01 · Graphite (Cobalt) register installed -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bài 04 · Giao việc thay vì hỏi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- ▼▼ SWAP 1 — Graphite (Cobalt) fonts ▼▼ -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital@0;1&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+  <!-- ▲▲ SWAP 1 end ▲▲ -->
+  <style>
+    /* ▼▼ SWAP 2 — Graphite (Cobalt) tokens ▼▼ */
+    :root {
+      --bg:          #eceef1;  --surface:     #f6f7f9;
+      --paper-dk:    #0e1116;  --surface-dk:  #161b22;
+      --fg:          #11151b;  --fg-on-dk:    #e6eaf0;
+      --muted:       #5d6b7a;  --muted-on-dk: #8a97a6;
+      --border:      #d6dbe2;  --border-dk:   #232b35;
+      --accent:      #2f6bff;
+      --accent-soft: color-mix(in oklab, var(--accent), transparent 80%);
+      --accent-hover:color-mix(in oklab, var(--accent), black 10%);
+      --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+      --font-serif:   "Newsreader", Georgia, serif;
+      --font-body:    "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-mono:    "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --radius-sm: 8px; --radius-md: 14px; --radius-pill: 9999px;
+      --motion-base: 240ms; --ease: cubic-bezier(.2,.7,0,1); --ease-std: cubic-bezier(.2,0,0,1);
+    }
+    /* ▲▲ SWAP 2 end ▲▲ */
+
+    /* ── base ─────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body::-webkit-scrollbar { display: none; }
+    p { text-wrap: pretty; }
+    h1, h2, h3 { text-wrap: balance; }
+
+    /* ── slide surface ───────────────────────────────────────────────── */
+    .slide {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100vh;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: clamp(56px, 8vh, 104px) clamp(40px, 8vw, 128px) clamp(92px, 12vh, 132px);
+      position: relative;
+      overflow: hidden;
+    }
+    .slide.light { background: var(--bg);       color: var(--fg); }
+    .slide.dark  { background: var(--paper-dk); color: var(--fg-on-dk); }
+    .slide.center { align-items: center; text-align: center; justify-content: center; }
+
+    .reveal { position: relative; z-index: 2; }
+
+    /* ── kinetic dot-field ───────────────────────────────────────────── */
+    .field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+    /* ── oversized chapter numeral ───────────────────────────────────── */
+    .ghost {
+      position: absolute;
+      right: -.04em; bottom: -.22em;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(280px, 44vw, 600px);
+      line-height: .7;
+      letter-spacing: -.05em;
+      color: transparent;
+      -webkit-text-stroke: 1.4px color-mix(in oklab, var(--accent), transparent 76%);
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+    .slide.center .ghost { display: none; }
+
+    /* ── eyebrow / index rail ────────────────────────────────────────── */
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 22px;
+    }
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 24px; height: 2px;
+      background: var(--accent);
+      vertical-align: middle;
+      margin: -3px 12px 0 0;
+    }
+    .rail { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; max-width: 220px; }
+    .rail-num { font-family: var(--font-mono); font-size: 12px; letter-spacing: .2em; color: var(--accent); }
+    .rail-line { height: 1px; flex: 1; background: var(--border); }
+    .slide.dark .rail-line { background: var(--border-dk); }
+
+    /* ── display type ────────────────────────────────────────────────── */
+    .h-hero {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(52px, 8.0vw, 118px);
+      line-height: .95;
+      letter-spacing: -.04em;
+      margin: 0 0 24px;
+      max-width: 16ch;
+    }
+    .h-xl {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(38px, 5.2vw, 72px);
+      line-height: 1.02;
+      letter-spacing: -.03em;
+      margin: 0 0 22px;
+      max-width: 18ch;
+    }
+    .h-md {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(28px, 3.5vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -.025em;
+      margin: 0 0 18px;
+      max-width: 22ch;
+    }
+    .h-hero em, .h-xl em, .h-md em, .quote-text em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--accent);
+    }
+    .center .h-hero, .center .h-xl, .center .h-md { margin-inline: auto; }
+
+    .lead {
+      font-family: var(--font-body);
+      font-size: clamp(17px, 1.5vw, 22px);
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 56ch;
+      margin: 0;
+    }
+    .slide.dark .lead { color: var(--muted-on-dk); }
+    .center .lead { margin-inline: auto; }
+
+    /* cover meta strip */
+    .covermeta { display: flex; gap: clamp(28px, 4vw, 64px); margin-top: clamp(36px, 4vw, 56px); flex-wrap: wrap; }
+    .cm { display: flex; flex-direction: column; gap: 6px; }
+    .cm-k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+    .cm-v { font-family: var(--font-display); font-weight: 500; font-size: clamp(17px, 1.5vw, 22px); }
+
+    /* ── card grids ──────────────────────────────────────────────────── */
+    .grid { display: grid; gap: clamp(14px, 1.6vw, 22px); width: 100%; max-width: 1180px; margin-top: clamp(24px, 3vw, 44px); }
+    .grid.cols-2 { grid-template-columns: repeat(2, 1fr); max-width: 940px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .card {
+      position: relative;
+      padding: 26px 24px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: transform var(--motion-base) var(--ease), border-color var(--motion-base);
+    }
+    .slide.dark .card { background: var(--surface-dk); border-color: var(--border-dk); }
+    .grid.tight .card { padding: 22px 20px; }
+    .card::before {
+      content: ""; position: absolute; top: 0; left: 0;
+      width: 0; height: 2px; background: var(--accent);
+      transition: width .7s var(--ease) .35s;
+    }
+    .in-view .card::before { width: 40px; }
+    .card:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--accent), transparent 55%); }
+    .c-nb { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 14px; }
+    .card h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -.012em; margin: 0 0 9px; line-height: 1.15; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .slide.dark .card p { color: var(--muted-on-dk); }
+
+    /* ── pull quote ──────────────────────────────────────────────────── */
+    .quote-mark { font-family: var(--font-serif); font-style: italic; font-size: clamp(150px, 17vw, 230px); line-height: .5; color: var(--accent); opacity: .55; margin: 0 0 -6px; }
+    .quote-text { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: clamp(32px, 4.4vw, 64px); line-height: 1.18; letter-spacing: -.01em; max-width: 20ch; margin: 0 auto 26px; }
+    .quote-author { font-family: var(--font-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+    /* ── pipeline ────────────────────────────────────────────────────── */
+    .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(14px, 1.6vw, 24px); width: 100%; max-width: 1180px; margin-top: clamp(24px, 3vw, 46px); }
+    .step { position: relative; padding-top: 22px; border-top: 2px solid var(--border); }
+    .slide.dark .step { border-top-color: var(--border-dk); }
+    .step::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .step .nb { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; color: var(--accent); }
+    .step h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(16px, 1.55vw, 21px); letter-spacing: -.015em; margin: 9px 0; line-height: 1.12; }
+    .step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+    .slide.dark .step p { color: var(--muted-on-dk); }
+
+    /* ══ custom lesson graphics — additive, colours via tokens only ═════ */
+    .fig { position: relative; z-index: 2; width: 100%; display: flex; justify-content: center; margin-top: clamp(16px, 2.2vw, 30px); }
+    .fig svg { width: 100%; height: auto; display: block; }
+    .fig--diagram svg { max-width: 1060px; max-height: 47vh; }
+    .fig--flow svg    { max-width: 1160px; max-height: 44vh; }
+    /* svg token helpers */
+    .g-box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .slide.dark .g-box { fill: var(--surface-dk); stroke: var(--border-dk); }
+    .g-box--acc { stroke: var(--accent); stroke-width: 1.75; }
+    .g-node { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .slide.dark .g-node { fill: var(--surface-dk); stroke: var(--border-dk); }
+    .g-line { stroke: var(--border); stroke-width: 1.5; fill: none; }
+    .slide.dark .g-line { stroke: var(--border-dk); }
+    .g-arrow { stroke: var(--accent); stroke-width: 2; fill: none; }
+    .g-fill-acc { fill: var(--accent); }
+    .g-t   { font-family: var(--font-body); fill: var(--fg); }
+    .slide.dark .g-t { fill: var(--fg-on-dk); }
+    .g-t--mut { fill: var(--muted); }
+    .slide.dark .g-t--mut { fill: var(--muted-on-dk); }
+    .g-t--acc { fill: var(--accent); font-family: var(--font-mono); }
+    .g-disp { font-family: var(--font-display); font-weight: 600; }
+    .g-mono { font-family: var(--font-mono); }
+
+    /* comparison table */
+    .cmp { width: 100%; max-width: 1120px; margin-top: clamp(18px, 2.4vw, 34px); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; z-index: 2; position: relative; }
+    .slide.dark .cmp { border-color: var(--border-dk); }
+    .cmp-row { display: grid; grid-template-columns: 1.05fr 1fr 1.35fr; border-top: 1px solid var(--border); }
+    .slide.dark .cmp-row { border-top-color: var(--border-dk); }
+    .cmp-row:first-child { border-top: none; }
+    .cmp-cell { padding: 11px 18px; font-size: 14.5px; line-height: 1.4; border-left: 1px solid var(--border); }
+    .slide.dark .cmp-cell { border-left-color: var(--border-dk); }
+    .cmp-cell:first-child { border-left: none; }
+    .cmp-dim { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); align-self: center; }
+    .slide.dark .cmp-dim { color: var(--muted-on-dk); }
+    .cmp-bot { color: var(--muted); align-self: center; }
+    .slide.dark .cmp-bot { color: var(--muted-on-dk); }
+    .cmp-agent { color: var(--fg); align-self: center; }
+    .slide.dark .cmp-agent { color: var(--fg-on-dk); }
+    .cmp-head { background: var(--surface); }
+    .slide.dark .cmp-head { background: var(--surface-dk); }
+    .cmp-head .cmp-cell { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .cmp-head .cmp-h-agent { color: var(--accent); }
+
+    /* scorecard */
+    .score { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 3.4vw, 52px); width: 100%; max-width: 1080px; margin-top: clamp(18px, 2.4vw, 34px); align-items: center; z-index: 2; position: relative; }
+    .crits { display: flex; flex-direction: column; gap: clamp(14px, 1.8vw, 22px); }
+    .crit { border-left: 2px solid var(--accent); padding-left: 16px; }
+    .crit h4 { font-family: var(--font-display); font-weight: 600; font-size: clamp(17px, 1.5vw, 21px); margin: 0 0 4px; letter-spacing: -.01em; }
+    .crit p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .slide.dark .crit p { color: var(--muted-on-dk); }
+    .crit .scale { font-family: var(--font-mono); color: var(--accent); font-size: 12.5px; letter-spacing: .04em; }
+    .bands { display: flex; flex-direction: column; gap: 10px; }
+    .band { padding: 15px 20px; border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 3px; }
+    .band-1 { background: var(--accent); color: var(--bg); }
+    .band-2 { background: color-mix(in oklab, var(--accent), transparent 48%); color: var(--fg); }
+    .band-3 { background: color-mix(in oklab, var(--accent), transparent 82%); color: var(--fg); }
+    .slide.dark .band-2, .slide.dark .band-3 { color: var(--fg-on-dk); }
+    .band-k { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .08em; }
+    .band-d { font-size: 13px; opacity: .92; }
+
+    /* ── entrance (staggered) ────────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--d, 0) * 85ms); }
+    .in-view .reveal { opacity: 1; transform: none; }
+
+    /* ── chrome ──────────────────────────────────────────────────────── */
+    .deck-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 60; transition: width .45s var(--ease); }
+    .brandbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px clamp(28px, 5vw, 56px);
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--fg); pointer-events: none;
+    }
+    body[data-theme="dark"] .brandbar { color: var(--fg-on-dk); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+    .brand .sq { width: 10px; height: 10px; background: var(--accent); display: inline-block; }
+    .brand-meta { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+    body[data-theme="dark"] .brand-meta { color: var(--muted-on-dk); }
+    .brand-meta .sep { opacity: .5; }
+    #deck-section { color: var(--accent); }
+
+    /* ── speaker notes panel ─────────────────────────────────────────── */
+    .notes-panel {
+      position: fixed; right: clamp(20px, 4vw, 44px); bottom: 64px; z-index: 70;
+      width: min(440px, 80vw); max-height: 52vh; overflow: auto;
+      background: var(--paper-dk); color: var(--fg-on-dk);
+      border: 1px solid var(--border-dk); border-radius: var(--radius-md);
+      padding: 22px 24px; box-shadow: 0 24px 70px rgba(0,0,0,.4);
+      opacity: 0; transform: translateY(14px); pointer-events: none;
+      transition: opacity var(--motion-base) var(--ease), transform var(--motion-base) var(--ease);
+    }
+    .notes-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+    .np-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+    .np-body { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--fg-on-dk); margin: 0; }
+
+
+    /* ══════════════════════════════════════════════════════════════════
+       DECK KIT — reusable graphic components, tokens only, height-safe.
+       Injected into every lesson deck on top of the base engine (which
+       already provides: fig/g-* svg helpers, cmp table, score/bands,
+       pipeline, cards, quote). All heights are capped or naturally flow,
+       so nothing overflows a slide.
+       ══════════════════════════════════════════════════════════════════ */
+
+    /* ── big stat (breath slide) ───────────────────────────────────────── */
+    .stat-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(140px, 24vw, 330px); line-height: .82; letter-spacing: -.06em; color: var(--accent); margin: 0 0 18px; }
+    .stat-num .unit { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: .3em; letter-spacing: 0; vertical-align: .42em; margin-left: 6px; }
+    .stat-caption { font-family: var(--font-body); font-size: clamp(18px, 1.6vw, 25px); line-height: 1.4; max-width: 30ch; margin: 0 auto; color: var(--muted-on-dk); }
+    .slide.light .stat-caption { color: var(--muted); }
+
+    /* ── numbered anatomy list (N parts / steps / components) ──────────── */
+    .formula { width: 100%; max-width: 1060px; margin-top: clamp(14px, 2vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; position: relative; z-index: 2; }
+    .slide.dark .formula { border-color: var(--border-dk); }
+    .frow { display: grid; grid-template-columns: 60px 1.05fr 1.5fr; align-items: stretch; border-top: 1px solid var(--border); }
+    .slide.dark .frow { border-top-color: var(--border-dk); }
+    .frow:first-child { border-top: none; }
+    .fnum { font-family: var(--font-mono); font-size: 15px; color: var(--accent); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); background: var(--surface); }
+    .slide.dark .fnum { border-right-color: var(--border-dk); background: var(--surface-dk); }
+    .fname { padding: 12px 20px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.35vw, 20px); align-self: center; }
+    .fq { padding: 12px 20px; font-size: 13.5px; color: var(--muted); border-left: 1px solid var(--border); align-self: center; line-height: 1.4; }
+    .slide.dark .fq { color: var(--muted-on-dk); border-left-color: var(--border-dk); }
+    .fkey { margin-top: 14px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .05em; color: var(--accent); z-index: 2; position: relative; }
+
+    /* ── prompt / template mock (code-style card) ──────────────────────── */
+    .mock { width: 100%; max-width: 900px; margin-top: clamp(14px, 2vw, 28px); background: var(--surface-dk); border: 1px solid var(--border-dk); border-radius: var(--radius-md); padding: 24px 30px; font-family: var(--font-mono); font-size: 14.5px; line-height: 1.95; color: var(--fg-on-dk); position: relative; z-index: 2; }
+    .slide.light .mock { background: var(--surface); border-color: var(--border); color: var(--fg); }
+    .mock .k { color: var(--accent); }
+    .mock .ph { color: var(--muted-on-dk); }
+    .slide.light .mock .ph { color: var(--muted); }
+
+    /* ── comparison table — 2-column transform variant ─────────────────── */
+    .cmp--2 .cmp-row { grid-template-columns: 1fr 1.4fr; }
+
+    /* ── layered stack (e.g. 3-layer defence / verification) ───────────── */
+    .layers { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1000px; margin-top: clamp(14px, 2vw, 28px); position: relative; z-index: 2; }
+    .layer { display: grid; grid-template-columns: 56px 1fr; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+    .slide.dark .layer { border-color: var(--border-dk); background: var(--surface-dk); }
+    .layer-n { align-self: stretch; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 15px; color: var(--bg); background: var(--accent); }
+    .layer-b { padding: 16px 22px; }
+    .layer-b h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(16px, 1.5vw, 21px); margin: 0 0 4px; letter-spacing: -.01em; }
+    .layer-b p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .slide.dark .layer-b p { color: var(--muted-on-dk); }
+    /* fade the accent down the stack: put class layer--2 / layer--3 on rows */
+    .layer--2 .layer-n { background: color-mix(in oklab, var(--accent), transparent 40%); }
+    .layer--3 .layer-n { background: color-mix(in oklab, var(--accent), transparent 68%); color: var(--fg); }
+
+    /* ── two-column before/after or pro/con ────────────────────────────── */
+    .vs { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); width: 100%; max-width: 1040px; margin-top: clamp(14px, 2vw, 28px); position: relative; z-index: 2; }
+    .vs-col { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px 24px; background: var(--surface); }
+    .slide.dark .vs-col { border-color: var(--border-dk); background: var(--surface-dk); }
+    .vs-col.on { border-color: color-mix(in oklab, var(--accent), transparent 45%); }
+    .vs-h { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+    .slide.dark .vs-h { color: var(--muted-on-dk); }
+    .vs-col.on .vs-h { color: var(--accent); }
+    .vs-item { font-size: 15px; line-height: 1.5; margin: 0 0 10px; padding-left: 18px; position: relative; color: var(--fg); }
+    .slide.dark .vs-item { color: var(--fg-on-dk); }
+    .vs-item::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .vs-item:last-child { margin-bottom: 0; }
+
+    /* ── small metric row (up to 4 KPIs) ───────────────────────────────── */
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 32px); width: 100%; max-width: 1000px; margin-top: clamp(18px, 2.4vw, 36px); position: relative; z-index: 2; }
+    .kpi { border-top: 2px solid var(--accent); padding-top: 16px; }
+    .kpi-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.03em; color: var(--accent); }
+    .kpi-num .u { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: .34em; vertical-align: .3em; margin-left: 3px; }
+    .kpi-lbl { margin-top: 10px; font-size: 14.5px; line-height: 1.4; color: var(--muted); max-width: 24ch; }
+    .slide.dark .kpi-lbl { color: var(--muted-on-dk); }
+
+    /* ── checklist (definition of done / criteria) ─────────────────────── */
+    .clist { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; width: 100%; max-width: 1040px; margin-top: clamp(16px, 2vw, 30px); position: relative; z-index: 2; }
+    .citem { display: grid; grid-template-columns: 26px 1fr; align-items: start; gap: 4px; font-size: 15.5px; line-height: 1.45; color: var(--fg); }
+    .slide.dark .citem { color: var(--fg-on-dk); }
+    .citem::before { content: "✓"; font-family: var(--font-mono); color: var(--accent); font-size: 15px; line-height: 1.5; }
+
+    /* ── callout (highlighted principle / warning) ─────────────────────── */
+    .callout { width: 100%; max-width: 960px; margin-top: clamp(16px, 2vw, 30px); border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 20px 26px; position: relative; z-index: 2; }
+    .callout-k { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 8px; }
+    .callout p { margin: 0; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.5; color: var(--fg); }
+    .slide.dark .callout p { color: var(--fg-on-dk); }
+
+    /* ── tag list (topics / scope) ─────────────────────────────────────── */
+    .taglist { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(20px, 2.6vw, 40px); max-width: 74ch; position: relative; z-index: 2; }
+    .tag { font-family: var(--font-mono); font-size: 14px; letter-spacing: .02em; padding: 11px 20px; border-radius: var(--radius-pill); border: 1px solid var(--border); color: var(--fg); transition: border-color var(--motion-base), color var(--motion-base); }
+    .slide.dark .tag { border-color: var(--border-dk); color: var(--fg-on-dk); }
+    .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── name grid (tools / stack cells) ───────────────────────────────── */
+    .namegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; width: 100%; max-width: 1120px; margin-top: clamp(20px, 2.6vw, 40px); background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; position: relative; z-index: 2; }
+    .slide.dark .namegrid { background: var(--border-dk); border-color: var(--border-dk); }
+    .name { background: var(--bg); padding: 22px 20px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.4vw, 20px); letter-spacing: -.01em; display: flex; flex-direction: column; gap: 8px; }
+    .slide.dark .name { background: var(--paper-dk); }
+    .name span { font-family: var(--font-mono); font-weight: 400; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+
+    /* ── contact strip (close slide) ───────────────────────────────────── */
+    .contact { display: flex; gap: clamp(20px, 3vw, 40px); flex-wrap: wrap; justify-content: center; margin-top: clamp(28px, 3vw, 40px); font-family: var(--font-mono); font-size: 14px; letter-spacing: .04em; color: var(--muted-on-dk); position: relative; z-index: 2; }
+    .slide.light .contact { color: var(--muted); }
+    .accentlink { color: var(--accent); }
+
+    /* ── kit responsive collapse ───────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .namegrid { grid-template-columns: repeat(2, 1fr); }
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .vs, .clist, .kpis, .namegrid { grid-template-columns: 1fr; }
+      .frow { grid-template-columns: 48px 1fr; }
+      .frow .fq { display: none; }
+    }
+
+    /* ── responsive ──────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .grid.cols-3, .grid.cols-4, .pipeline { grid-template-columns: repeat(2, 1fr); }
+      .slide { padding-left: 28px; padding-right: 28px; }
+    }
+    @media (max-width: 560px) {
+      .grid.cols-2, .grid.cols-3, .grid.cols-4, .pipeline, .score { grid-template-columns: 1fr; }
+      .cmp-row { grid-template-columns: 1fr; }
+      .covermeta { gap: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      html, body { scroll-behavior: auto; }
+    }
+    @media print {
+      body { display: block; overflow: visible; height: auto; }
+      .slide { height: 100vh; page-break-after: always; }
+      .brandbar, .deck-progress, .notes-panel, .field { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 01 · COVER ─────────────────────────────────────────────────────── -->
+  <section class="slide hero light center" data-section="Nền tảng" data-screen-label="01 Cover"
+    data-notes="Bài 03 dạy VIẾT yêu cầu; bài này dạy GIAO VIỆC — một chuyện khác hẳn. Hỏi thì nhận thông tin và vẫn tự làm; giao việc thì nhận kết quả đã xong. Phần lớn người dùng mắc kẹt cả năm ở mức hỏi, và đó là lý do họ chỉ tiết kiệm 5 phút thay vì 50.">
+    <canvas class="field" aria-hidden="true"></canvas>
+    <p class="eyebrow reveal" style="--d:0">Khoá học AI Agent · Bài 04</p>
+    <h1 class="h-hero reveal" style="--d:1" data-scramble>Giao việc thay vì hỏi</h1>
+    <p class="lead reveal" style="--d:2">Hỏi thì bạn nhận về thông tin và vẫn phải tự làm. Giao việc thì bạn nhận về kết quả đã xong. Phần lớn người dùng mắc kẹt cả năm ở mức "hỏi".</p>
+    <div class="covermeta reveal" style="--d:3">
+      <div class="cm"><span class="cm-k">Thời lượng</span><span class="cm-v">45 phút</span></div>
+      <div class="cm"><span class="cm-k">Học xong</span><span class="cm-v">5 mức tự chủ + định nghĩa hoàn thành</span></div>
+      <div class="cm"><span class="cm-k">Phần</span><span class="cm-v">01 · Nền tảng</span></div>
+    </div>
+  </section>
+
+  <!-- 02 · TÌNH HUỐNG (kpis) ─────────────────────────────────────────── -->
+  <section class="slide dark" data-section="Tình huống" data-screen-label="02 Anh Tuấn"
+    data-notes="Anh Tuấn, quản lý dự án, mỗi thứ Hai làm báo cáo tiến độ. Tự làm tay 90 phút. Tháng đầu chỉ hỏi AI vụn vặt rồi tự ghép: xuống 70. Sau khi học giao việc — một yêu cầu duy nhất nói rõ mọi thứ: xuống 15, trong đó 12 phút là đọc và sửa.">
+    <span class="ghost">02</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">02</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Tình huống · Anh Tuấn</p>
+    <h2 class="h-xl reveal" style="--d:1">Cùng một công cụ, ba con số <em>khác</em> nhau</h2>
+    <div class="kpis reveal" style="--d:2">
+      <div class="kpi"><div class="kpi-num">90</div><div class="kpi-lbl">phút — tự làm báo cáo tiến độ bằng tay</div></div>
+      <div class="kpi"><div class="kpi-num">70</div><div class="kpi-lbl">phút — khi chỉ "hỏi" AI vụn vặt rồi tự ghép</div></div>
+      <div class="kpi"><div class="kpi-num">15</div><div class="kpi-lbl">phút — khi "giao việc", 12 phút là đọc và sửa</div></div>
+    </div>
+  </section>
+
+  <!-- 03 · HỎI vs GIAO VIỆC (cmp) ────────────────────────────────────── -->
+  <section class="slide light" data-section="Hỏi vs giao" data-screen-label="03 Hỏi vs giao"
+    data-notes="Khác biệt cốt lõi của cả bài. Hỏi nhận kiến thức, sau đó tự làm, tiết kiệm 5–10 phút, khó đo. Giao việc nhận sản phẩm, sau đó chỉ đọc và duyệt, tiết kiệm 30–80 phút, đo được bằng phút trước và sau.">
+    <span class="ghost">03</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">03</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Phần 1 · Hai kiểu dùng</p>
+    <h2 class="h-md reveal" style="--d:1">Hỏi thì nhận tin, giao việc thì nhận <em>kết quả</em></h2>
+    <div class="cmp reveal" style="--d:2">
+      <div class="cmp-row cmp-head">
+        <div class="cmp-cell">So sánh</div>
+        <div class="cmp-cell">Hỏi</div>
+        <div class="cmp-cell cmp-h-agent">Giao việc</div>
+      </div>
+      <div class="cmp-row"><div class="cmp-cell cmp-dim">Bạn nói</div><div class="cmp-cell cmp-bot">"Cách viết biên bản họp thế nào?"</div><div class="cmp-cell cmp-agent">"Viết biên bản cho cuộc họp trong tệp đính kèm"</div></div>
+      <div class="cmp-row"><div class="cmp-cell cmp-dim">Nhận về</div><div class="cmp-cell cmp-bot">Kiến thức</div><div class="cmp-cell cmp-agent">Sản phẩm</div></div>
+      <div class="cmp-row"><div class="cmp-cell cmp-dim">Sau đó bạn phải</div><div class="cmp-cell cmp-bot">Tự làm</div><div class="cmp-cell cmp-agent">Đọc và duyệt</div></div>
+      <div class="cmp-row"><div class="cmp-cell cmp-dim">Tiết kiệm</div><div class="cmp-cell cmp-bot">5 tới 10 phút</div><div class="cmp-cell cmp-agent">30 tới 80 phút</div></div>
+    </div>
+  </section>
+
+  <!-- 04 · DẤU HIỆU ĐANG HỎI (vs) ────────────────────────────────────── -->
+  <section class="slide dark" data-section="Dấu hiệu" data-screen-label="04 Dấu hiệu hỏi"
+    data-notes="Cách nhận ra mình đang ở mức hỏi: yêu cầu bắt đầu bằng những chữ này. Lưu ý dòng Giải thích cho tôi — có lúc bạn thật sự cần học, và đó là dùng đúng. Cái sai là hỏi trong khi bạn thật ra muốn kết quả.">
+    <span class="ghost">04</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">04</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Tự soi mình</p>
+    <h2 class="h-md reveal" style="--d:1">Ba dấu hiệu bạn đang <em>hỏi</em></h2>
+    <div class="vs reveal" style="--d:2">
+      <div class="vs-col">
+        <p class="vs-h">Dấu hiệu đang hỏi</p>
+        <p class="vs-item">"Làm thế nào để…"</p>
+        <p class="vs-item">"Cho tôi vài ý tưởng về…"</p>
+        <p class="vs-item">"Bạn nghĩ gì về…"</p>
+      </div>
+      <div class="vs-col on">
+        <p class="vs-h">Đổi thành giao việc</p>
+        <p class="vs-item">"Hãy làm… và giao cho tôi…"</p>
+        <p class="vs-item">"Chọn 3 phương án tốt nhất, mỗi cái 1 ưu điểm 1 rủi ro"</p>
+        <p class="vs-item">"Đánh giá theo 4 tiêu chí, cho điểm, kết luận nên hay không"</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · NGUYÊN TẮC (quote breath) ─────────────────────────────────── -->
+  <section class="slide hero light center" data-section="Nguyên tắc" data-screen-label="05 Nguyên tắc"
+    data-notes="Câu chốt của công cụ mạnh nhất trong bài. Nếu bạn không trả lời được xong nghĩa là gì, agent chắc chắn không trả lời được, và kết quả sẽ lệch. Viết định nghĩa hoàn thành TRƯỚC khi mở ứng dụng.">
+    <canvas class="field" aria-hidden="true"></canvas>
+    <div class="quote-mark reveal" style="--d:0">&ldquo;</div>
+    <p class="quote-text reveal" style="--d:1">Không viết được "xong nghĩa là gì" thì đừng <em>giao</em>. Agent không đoán được đích của bạn.</p>
+    <p class="quote-author reveal" style="--d:2">— Nguyên tắc cốt lõi · Bài 04</p>
+  </section>
+
+  <!-- 06 · ĐỊNH NGHĨA HOÀN THÀNH (mock) ──────────────────────────────── -->
+  <section class="slide dark" data-section="Định nghĩa xong" data-screen-label="06 Xong nghĩa là"
+    data-notes="Công cụ mạnh nhất của bài. Ba dòng, dán nguyên vào yêu cầu. Agent dùng nó để tự kiểm ở bước 4 của vòng làm việc, nên chất lượng tăng ngay mà bạn không phải nhắc lại. Phần màu là chỗ bạn điền cho việc thật của mình.">
+    <span class="ghost">06</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">06</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Phần 2 · Công cụ mạnh nhất</p>
+    <h2 class="h-md reveal" style="--d:1">Định nghĩa hoàn thành, chỉ <em>ba</em> dòng</h2>
+    <div class="mock reveal" style="--d:2">
+      <span class="k">Xong nghĩa là:</span><br>
+      — Có đủ <span class="ph">&lt;những phần bắt buộc&gt;</span><br>
+      — Mọi con số đều <span class="ph">&lt;kiểm được từ nguồn nào&gt;</span><br>
+      — <span class="ph">&lt;ai đọc&gt;</span> đọc xong không phải hỏi lại câu nào
+    </div>
+    <p class="fkey reveal" style="--d:3">DÁN NGUYÊN BA DÒNG NÀY VÀO YÊU CẦU · AGENT TỰ KIỂM THEO NÓ</p>
+  </section>
+
+  <!-- 07 · NĂM MỨC TỰ CHỦ (layers) ───────────────────────────────────── -->
+  <section class="slide light" data-section="Tự chủ" data-screen-label="07 Năm mức"
+    data-notes="Không phải việc nào cũng để agent làm hết. Chọn mức và nói rõ mức đó trong yêu cầu. Nguyên tắc nghề: mức 5 phải được kiếm, không được cho — chỉ lên mức 5 sau khi đã chạy ở mức 2 hoặc 3 ít nhất năm lần không phải sửa gì đáng kể. Mức 4, 5 chỉ có với agent kết nối hệ thống công ty.">
+    <span class="ghost">07</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">07</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Phần 3 · Năm mức tự chủ</p>
+    <h2 class="h-md reveal" style="--d:1">Năm mức, nói rõ mức trong <em>yêu cầu</em></h2>
+    <div class="layers reveal" style="--d:2">
+      <div class="layer"><div class="layer-n">01</div><div class="layer-b"><h3>Chỉ đề xuất</h3><p>"Nêu kế hoạch, đừng làm gì, đợi tôi duyệt." Việc lớn, lần đầu, rủi ro cao.</p></div></div>
+      <div class="layer"><div class="layer-n">02</div><div class="layer-b"><h3>Làm nháp</h3><p>"Soạn nháp đưa tôi xem, đừng gửi cho ai." Email, thư khách, thông báo.</p></div></div>
+      <div class="layer layer--2"><div class="layer-n">03</div><div class="layer-b"><h3>Làm và lưu</h3><p>"Làm xong lưu thành tệp Word trong thư mục dự án." Báo cáo nội bộ.</p></div></div>
+      <div class="layer layer--3"><div class="layer-n">04</div><div class="layer-b"><h3>Cập nhật hệ thống</h3><p>"Cập nhật trạng thái các nhiệm vụ tương ứng." Việc lặp lại, đã tin.</p></div></div>
+      <div class="layer layer--3"><div class="layer-n">05</div><div class="layer-b"><h3>Gửi ra ngoài</h3><p>"Gửi thẳng cho nhóm." Chỉ khi đã chạy thử nhiều lần, rủi ro thấp.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 08 · ĐỔI LẠI ĐƯỢC GÌ (big stat breath) ─────────────────────────── -->
+  <section class="slide hero dark center" data-section="Bằng chứng" data-screen-label="08 Big stat"
+    data-notes="Để slide này thở. Con số là cả lý lẽ của bài: anh Tuấn từ 90 phút xuống 15, tiết kiệm 75 phút mỗi báo cáo tiến độ — chỉ nhờ chuyển từ hỏi sang giao việc, với một định nghĩa hoàn thành ba dòng.">
+    <canvas class="field" aria-hidden="true"></canvas>
+    <p class="eyebrow reveal" style="--d:0">Anh Tuấn đổi lại được gì</p>
+    <div class="stat-num reveal" style="--d:1">75<span class="unit">phút</span></div>
+    <p class="stat-caption reveal" style="--d:2">tiết kiệm mỗi báo cáo tiến độ, khi chuyển từ "hỏi" sang "giao việc" — nhờ một định nghĩa hoàn thành ba dòng.</p>
+  </section>
+
+  <!-- 09 · BẢN GIAO VIỆC MẪU (formula anatomy) ──────────────────────── -->
+  <section class="slide light" data-section="Bản mẫu" data-screen-label="09 Bản giao việc mẫu"
+    data-notes="Bản giao việc mẫu cho mỗi việc thật hằng tuần. Viết một lần, dùng mãi — và từ bài 09 thì đóng thành kỹ năng. Nghe dài, nhưng viết một lần cho việc lặp lại: chi phí 10 phút, thu về vài giờ mỗi tháng.">
+    <span class="ghost">09</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">09</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Phần 4 · Bản giao việc mẫu</p>
+    <h2 class="h-md reveal" style="--d:1">Bản giao việc mẫu: viết một lần, dùng <em>mãi</em></h2>
+    <div class="formula reveal" style="--d:2">
+      <div class="frow"><div class="fnum">01</div><div class="fname">Bối cảnh</div><div class="fq">Vai trò, gửi cho ai, họ quan tâm gì, tần suất</div></div>
+      <div class="frow"><div class="fnum">02</div><div class="fname">Nguyên liệu</div><div class="fq">Tệp, kho tri thức, bảng nhiệm vụ, dự án nào</div></div>
+      <div class="frow"><div class="fnum">03</div><div class="fname">Các phần bắt buộc</div><div class="fq">Những phần kết quả nhất định phải có</div></div>
+      <div class="frow"><div class="fnum">04</div><div class="fname">Tiêu chuẩn</div><div class="fq">Độ dài, giọng, và điều tuyệt đối tránh</div></div>
+      <div class="frow"><div class="fnum">05</div><div class="fname">Xong nghĩa là</div><div class="fq">Ba điều kiện kiểm được, dán từ phần trước</div></div>
+      <div class="frow"><div class="fnum">06</div><div class="fname">Mức tự chủ</div><div class="fq">Một trong 5 mức, viết rõ ra</div></div>
+      <div class="frow"><div class="fnum">07</div><div class="fname">Giao nộp</div><div class="fq">Chat, Word, Excel hay slide — và ngôn ngữ</div></div>
+    </div>
+  </section>
+
+  <!-- 10 · NÊU LẠI CÁCH HIỂU (callout) ───────────────────────────────── -->
+  <section class="slide dark" data-section="Nêu lại" data-screen-label="10 Nêu lại cách hiểu"
+    data-notes="Với việc lớn, bắt agent nêu lại cách hiểu trước khi làm. Đây là 30 giây đáng giá nhất: nếu nó hiểu sai, bạn mất 30 giây để chỉnh, thay vì đọc một bản 3 trang sai hướng. Dán thêm dòng này vào cuối yêu cầu.">
+    <span class="ghost">10</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">10</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">30 giây đáng giá nhất</p>
+    <h2 class="h-md reveal" style="--d:1">Bắt nó nêu lại cách hiểu <em>trước</em></h2>
+    <p class="lead reveal" style="--d:2">Đọc phần nó nêu lại là lúc bạn thấy nó hiểu việc thế nào — và sửa cực rẻ. Nếu nó hiểu sai, bạn mất 30 giây để chỉnh, thay vì đọc một bản ba trang sai hướng.</p>
+    <div class="callout reveal" style="--d:3">
+      <span class="callout-k">Dán thêm dòng này trước khi nó làm</span>
+      <p>"Trước khi bắt đầu, nêu lại 3 điều: bạn hiểu việc này là gì, sẽ lấy thông tin ở đâu, dự định trả về cái gì. Chỗ nào tôi chưa nói rõ thì hỏi. Tôi xác nhận rồi bạn mới làm."</p>
+    </div>
+  </section>
+
+  <!-- 11 · MANG VỀ / CLOSE ───────────────────────────────────────────── -->
+  <section class="slide hero dark center" data-section="Mang về" data-screen-label="11 Close"
+    data-notes="Chốt bài. Hỏi nhận thông tin, giao việc nhận kết quả — đo bằng phút. Không viết được xong nghĩa là gì thì đừng giao. Nói rõ mức tự chủ, mức 5 phải được kiếm. Bắt nó nêu lại cách hiểu trước khi làm việc lớn. Bài tiếp theo: cho agent đủ ngữ cảnh — tệp, ảnh, thư mục.">
+    <canvas class="field" aria-hidden="true"></canvas>
+    <p class="eyebrow reveal" style="--d:0">Mang về · Bài tiếp theo</p>
+    <h2 class="h-hero reveal" style="--d:1" data-scramble>Hỏi thì nhận thông tin, giao việc thì nhận kết quả</h2>
+    <p class="lead reveal" style="--d:2">Không viết được "xong nghĩa là gì" thì đừng giao. Nói rõ mức tự chủ — mức 5 (gửi ra ngoài) phải được kiếm sau nhiều lần chạy thử. Và bắt nó nêu lại cách hiểu trước khi làm việc lớn.</p>
+    <div class="contact reveal" style="--d:3">
+      <span class="accentlink">Bài 05 · Cho agent đủ ngữ cảnh: tệp, ảnh, thư mục</span>
+      <span>Khoá học AI Agent cho người đi làm</span>
+    </div>
+  </section>
+
+  <!-- chrome -->
+  <div class="deck-progress" id="deck-progress" aria-hidden="true"></div>
+  <div class="brandbar" aria-hidden="true">
+    <div class="brand"><span class="sq"></span>AI Agent · Người đi làm</div>
+    <div class="brand-meta"><span id="deck-section">Nền tảng</span><span class="sep">/</span><span id="deck-counter">01 / 11</span></div>
+  </div>
+
+  <!-- speaker-notes panel -->
+  <div class="notes-panel" id="notes-panel" aria-hidden="true">
+    <p class="np-label" id="np-label">Speaker notes · 01</p>
+    <p class="np-body" id="np-body"></p>
+  </div>
+
+  <script>
+    (function () {
+      var slides   = document.querySelectorAll('.slide');
+      var counter  = document.getElementById('deck-counter');
+      var sectionEl= document.getElementById('deck-section');
+      var progress = document.getElementById('deck-progress');
+      var KEY      = 'od-deck-pos';
+      var active   = 0;
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function scrollContainers() {
+        return [document.scrollingElement, document.documentElement, document.body]
+          .filter(Boolean)
+          .filter(function (el, idx, arr) { return arr.indexOf(el) === idx; });
+      }
+      function scrollLeftOf(el) {
+        if (!el) return 0;
+        try { return Number(el.scrollLeft) || 0; } catch (_) { return 0; }
+      }
+      function activeScrollLeft() {
+        var candidates = scrollContainers();
+        var best = 0;
+        for (var i = 0; i < candidates.length; i++) {
+          var left = scrollLeftOf(candidates[i]);
+          if (Math.abs(left) > Math.abs(best)) best = left;
+        }
+        return best;
+      }
+      function scrollToLeft(left, behavior) {
+        var candidates = scrollContainers();
+        for (var i = 0; i < candidates.length; i++) {
+          try { candidates[i].scrollLeft = left; } catch (_) {}
+          try { candidates[i].scrollTo({ left: left, behavior: behavior || 'smooth' }); } catch (_) {}
+        }
+      }
+      function setActive(i) {
+        active = i;
+        var s = slides[i];
+        if (counter)   counter.textContent  = pad(i + 1) + ' / ' + pad(slides.length);
+        if (progress)  progress.style.width = (((i + 1) / slides.length) * 100) + '%';
+        if (sectionEl && s) sectionEl.textContent = s.getAttribute('data-section') || '';
+        if (s) document.body.setAttribute('data-theme', s.classList.contains('dark') ? 'dark' : 'light');
+        if (s) s.classList.add('in-view');
+        try { localStorage.setItem(KEY, String(i)); } catch (_) {}
+        if (window.__odNotesSync) window.__odNotesSync(i);
+      }
+      function go(i) {
+        var next = Math.max(0, Math.min(slides.length - 1, i));
+        setActive(next);
+        scrollToLeft(next * window.innerWidth, 'smooth');
+      }
+      function syncFromScroll() {
+        var i = Math.round(activeScrollLeft() / window.innerWidth);
+        if (i !== active && i >= 0 && i < slides.length) setActive(i);
+      }
+      function onKey(e) {
+        if (e.defaultPrevented) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if      (e.key === 'ArrowRight' || e.key === ' '       || e.key === 'PageDown') { e.preventDefault(); go(active + 1); }
+        else if (e.key === 'ArrowLeft'  || e.key === 'PageUp')                            { e.preventDefault(); go(active - 1); }
+        else if (e.key === 'Home')                                                        { e.preventDefault(); go(0); }
+        else if (e.key === 'End')                                                         { e.preventDefault(); go(slides.length - 1); }
+      }
+
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+      document.addEventListener('scroll', syncFromScroll, { passive: true, capture: true });
+      window.addEventListener('scroll', syncFromScroll,   { passive: true });
+
+      document.body.setAttribute('tabindex', '-1');
+      document.body.style.outline = 'none';
+      function focusDeck() { try { window.focus(); document.body.focus({ preventScroll: true }); } catch (_) {} }
+      document.addEventListener('mousedown', focusDeck);
+      window.addEventListener('load', focusDeck);
+      focusDeck();
+
+      try {
+        var saved = parseInt(localStorage.getItem(KEY) || '0', 10);
+        if (!isNaN(saved) && saved >= 0 && saved < slides.length) {
+          setActive(saved);
+          scrollToLeft(saved * window.innerWidth, 'instant');
+        } else {
+          setActive(0);
+        }
+      } catch (_) { setActive(0); }
+    })();
+
+    /* ── reveal-on-active ──────────────────────────────────────────────── */
+    (function () {
+      var slides = document.querySelectorAll('.slide');
+      if (!('IntersectionObserver' in window)) {
+        slides.forEach(function (s) { s.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && en.intersectionRatio > 0.5) en.target.classList.add('in-view');
+        });
+      }, { threshold: [0.5] });
+      slides.forEach(function (s) { io.observe(s); });
+    })();
+
+    /* ── kinetic decode on [data-scramble] headlines ───────────────────── */
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var targets = [].slice.call(document.querySelectorAll('[data-scramble]'));
+      if (!targets.length) return;
+      var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ01<>/#*{}'.split('');
+
+      targets.forEach(function (el) { el.setAttribute('data-final', el.textContent); });
+      if (reduce) return;
+
+      function run(el) {
+        if (el.__running) return;
+        el.__running = true;
+        var finalText = el.getAttribute('data-final') || el.textContent;
+        var len = finalText.length;
+        var revealAt = [];
+        for (var i = 0; i < len; i++) revealAt[i] = Math.floor(Math.random() * 16) + i * 0.85;
+        var last = Math.max.apply(null, revealAt);
+        var frame = 0;
+        function tick() {
+          var out = '';
+          for (var i = 0; i < len; i++) {
+            var c = finalText[i];
+            if (c === ' ') { out += ' '; continue; }
+            out += (frame >= revealAt[i]) ? c : glyphs[Math.floor(Math.random() * glyphs.length)];
+          }
+          el.textContent = out;
+          frame++;
+          if (frame <= last + 1) requestAnimationFrame(tick);
+          else { el.textContent = finalText; el.__running = false; }
+        }
+        tick();
+      }
+
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && en.intersectionRatio > 0.6) run(en.target);
+        });
+      }, { threshold: [0.6] });
+      targets.forEach(function (el) { io.observe(el); });
+    })();
+
+    /* ── reactive halftone dot-field on breath slides ──────────────────── */
+    (function () {
+      var fields = [].slice.call(document.querySelectorAll('canvas.field'));
+      if (!fields.length) return;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f6bff';
+      var slides = [].slice.call(document.querySelectorAll('.slide'));
+      var pointer = { x: -9999, y: -9999 };
+
+      window.addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+      window.addEventListener('pointerout', function () { pointer.x = -9999; pointer.y = -9999; });
+
+      function activeIndex() {
+        var left = 0;
+        [document.scrollingElement, document.documentElement, document.body].forEach(function (c) {
+          if (c) { var v = Number(c.scrollLeft) || 0; if (Math.abs(v) > Math.abs(left)) left = v; }
+        });
+        return Math.round(left / window.innerWidth);
+      }
+
+      function frame(t) {
+        var ai = activeIndex();
+        var gap = 42, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fields.forEach(function (cv) {
+          var rect = cv.getBoundingClientRect();
+          if (rect.width < 2) return;
+          if (cv.width !== Math.round(rect.width * dpr) || cv.height !== Math.round(rect.height * dpr)) {
+            cv.width = Math.round(rect.width * dpr);
+            cv.height = Math.round(rect.height * dpr);
+          }
+          var ctx = cv.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          ctx.fillStyle = accent;
+          var isActive = slides.indexOf(cv.closest('.slide')) === ai;
+          for (var y = gap / 2; y < rect.height; y += gap) {
+            for (var x = gap / 2; x < rect.width; x += gap) {
+              var wave, prox = 0;
+              if (isActive && !reduce) {
+                wave = Math.sin((x * 0.6 + y * 0.6) / 46 + t / 1100) * 0.5 + 0.5;
+                var dx = (rect.left + x) - pointer.x, dy = (rect.top + y) - pointer.y;
+                var d = Math.sqrt(dx * dx + dy * dy);
+                prox = Math.max(0, 1 - d / 230);
+              } else {
+                wave = 0.2;
+              }
+              var r = 1.3 + prox * 3.6 + wave * 0.8;
+              ctx.globalAlpha = Math.min(0.82, 0.12 + prox * 0.62 + wave * 0.06);
+              ctx.beginPath();
+              ctx.arc(x, y, r, 0, 6.2832);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+        });
+        if (!reduce) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    /* ── speaker notes module. Press N. ────────────────────────────────── */
+    (function () {
+      var slides = document.querySelectorAll('.slide');
+      var panel  = document.getElementById('notes-panel');
+      var label  = document.getElementById('np-label');
+      var bodyEl = document.getElementById('np-body');
+      var open   = false;
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function render(i) {
+        var s = slides[i];
+        if (!s) return;
+        label.textContent = 'Speaker notes · ' + pad(i + 1);
+        bodyEl.textContent = s.getAttribute('data-notes') || 'No notes for this slide.';
+      }
+      window.__odNotesSync = function (i) { if (open) render(i); };
+
+      function currentIndex() {
+        var left = 0;
+        [document.scrollingElement, document.documentElement, document.body].forEach(function (c) {
+          if (c) { var v = Number(c.scrollLeft) || 0; if (Math.abs(v) > Math.abs(left)) left = v; }
+        });
+        return Math.max(0, Math.min(slides.length - 1, Math.round(left / window.innerWidth)));
+      }
+      function toggle() {
+        open = !open;
+        panel.classList.toggle('open', open);
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if (open) render(currentIndex());
+      }
+      function onKey(e) {
+        if (e.defaultPrevented) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if (e.key === 'n' || e.key === 'N') { e.preventDefault(); toggle(); }
+      }
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!doctype html>
+<!-- Editorial Deck — Lesson 01 · Graphite (Cobalt) register installed -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bài 05 · Cho agent đủ ngữ cảnh: tệp, ảnh, thư mục</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- ▼▼ SWAP 1 — Graphite (Cobalt) fonts ▼▼ -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital@0;1&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+  <!-- ▲▲ SWAP 1 end ▲▲ -->
+  <style>
+    /* ▼▼ SWAP 2 — Graphite (Cobalt) tokens ▼▼ */
+    :root {
+      --bg:          #eceef1;  --surface:     #f6f7f9;
+      --paper-dk:    #0e1116;  --surface-dk:  #161b22;
+      --fg:          #11151b;  --fg-on-dk:    #e6eaf0;
+      --muted:       #5d6b7a;  --muted-on-dk: #8a97a6;
+      --border:      #d6dbe2;  --border-dk:   #232b35;
+      --accent:      #2f6bff;
+      --accent-soft: color-mix(in oklab, var(--accent), transparent 80%);
+      --accent-hover:color-mix(in oklab, var(--accent), black 10%);
+      --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+      --font-serif:   "Newsreader", Georgia, serif;
+      --font-body:    "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-mono:    "JetBrains Mono", ui-monospace, Menlo, monospace;
+      --radius-sm: 8px; --radius-md: 14px; --radius-pill: 9999px;
+      --motion-base: 240ms; --ease: cubic-bezier(.2,.7,0,1); --ease-std: cubic-bezier(.2,0,0,1);
+    }
+    /* ▲▲ SWAP 2 end ▲▲ */
+
+    /* ── base ─────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body::-webkit-scrollbar { display: none; }
+    p { text-wrap: pretty; }
+    h1, h2, h3 { text-wrap: balance; }
+
+    /* ── slide surface ───────────────────────────────────────────────── */
+    .slide {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100vh;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: clamp(56px, 8vh, 104px) clamp(40px, 8vw, 128px) clamp(92px, 12vh, 132px);
+      position: relative;
+      overflow: hidden;
+    }
+    .slide.light { background: var(--bg);       color: var(--fg); }
+    .slide.dark  { background: var(--paper-dk); color: var(--fg-on-dk); }
+    .slide.center { align-items: center; text-align: center; justify-content: center; }
+
+    .reveal { position: relative; z-index: 2; }
+
+    /* ── kinetic dot-field ───────────────────────────────────────────── */
+    .field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+    /* ── oversized chapter numeral ───────────────────────────────────── */
+    .ghost {
+      position: absolute;
+      right: -.04em; bottom: -.22em;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(280px, 44vw, 600px);
+      line-height: .7;
+      letter-spacing: -.05em;
+      color: transparent;
+      -webkit-text-stroke: 1.4px color-mix(in oklab, var(--accent), transparent 76%);
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+    .slide.center .ghost { display: none; }
+
+    /* ── eyebrow / index rail ────────────────────────────────────────── */
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 22px;
+    }
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 24px; height: 2px;
+      background: var(--accent);
+      vertical-align: middle;
+      margin: -3px 12px 0 0;
+    }
+    .rail { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; max-width: 220px; }
+    .rail-num { font-family: var(--font-mono); font-size: 12px; letter-spacing: .2em; color: var(--accent); }
+    .rail-line { height: 1px; flex: 1; background: var(--border); }
+    .slide.dark .rail-line { background: var(--border-dk); }
+
+    /* ── display type ────────────────────────────────────────────────── */
+    .h-hero {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(52px, 8.0vw, 118px);
+      line-height: .95;
+      letter-spacing: -.04em;
+      margin: 0 0 24px;
+      max-width: 16ch;
+    }
+    .h-xl {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(38px, 5.2vw, 72px);
+      line-height: 1.02;
+      letter-spacing: -.03em;
+      margin: 0 0 22px;
+      max-width: 18ch;
+    }
+    .h-md {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(28px, 3.5vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -.025em;
+      margin: 0 0 18px;
+      max-width: 22ch;
+    }
+    .h-hero em, .h-xl em, .h-md em, .quote-text em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--accent);
+    }
+    .center .h-hero, .center .h-xl, .center .h-md { margin-inline: auto; }
+
+    .lead {
+      font-family: var(--font-body);
+      font-size: clamp(17px, 1.5vw, 22px);
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 56ch;
+      margin: 0;
+    }
+    .slide.dark .lead { color: var(--muted-on-dk); }
+    .center .lead { margin-inline: auto; }
+
+    /* cover meta strip */
+    .covermeta { display: flex; gap: clamp(28px, 4vw, 64px); margin-top: clamp(36px, 4vw, 56px); flex-wrap: wrap; }
+    .cm { display: flex; flex-direction: column; gap: 6px; }
+    .cm-k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+    .cm-v { font-family: var(--font-display); font-weight: 500; font-size: clamp(17px, 1.5vw, 22px); }
+
+    /* ── card grids ──────────────────────────────────────────────────── */
+    .grid { display: grid; gap: clamp(14px, 1.6vw, 22px); width: 100%; max-width: 1180px; margin-top: clamp(24px, 3vw, 44px); }
+    .grid.cols-2 { grid-template-columns: repeat(2, 1fr); max-width: 940px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .card {
+      position: relative;
+      padding: 26px 24px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: transform var(--motion-base) var(--ease), border-color var(--motion-base);
+    }
+    .slide.dark .card { background: var(--surface-dk); border-color: var(--border-dk); }
+    .grid.tight .card { padding: 22px 20px; }
+    .card::before {
+      content: ""; position: absolute; top: 0; left: 0;
+      width: 0; height: 2px; background: var(--accent);
+      transition: width .7s var(--ease) .35s;
+    }
+    .in-view .card::before { width: 40px; }
+    .card:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--accent), transparent 55%); }
+    .c-nb { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 14px; }
+    .card h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -.012em; margin: 0 0 9px; line-height: 1.15; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .slide.dark .card p { color: var(--muted-on-dk); }
+
+    /* ── pull quote ──────────────────────────────────────────────────── */
+    .quote-mark { font-family: var(--font-serif); font-style: italic; font-size: clamp(150px, 17vw, 230px); line-height: .5; color: var(--accent); opacity: .55; margin: 0 0 -6px; }
+    .quote-text { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: clamp(32px, 4.4vw, 64px); line-height: 1.18; letter-spacing: -.01em; max-width: 20ch; margin: 0 auto 26px; }
+    .quote-author { font-family: var(--font-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+    /* ── pipeline ────────────────────────────────────────────────────── */
+    .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(14px, 1.6vw, 24px); width: 100%; max-width: 1180px; margin-top: clamp(24px, 3vw, 46px); }
+    .step { position: relative; padding-top: 22px; border-top: 2px solid var(--border); }
+    .slide.dark .step { border-top-color: var(--border-dk); }
+    .step::before { content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .step .nb { font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; color: var(--accent); }
+    .step h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(16px, 1.55vw, 21px); letter-spacing: -.015em; margin: 9px 0; line-height: 1.12; }
+    .step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+    .slide.dark .step p { color: var(--muted-on-dk); }
+
+    /* ══ custom lesson graphics — additive, colours via tokens only ═════ */
+    .fig { position: relative; z-index: 2; width: 100%; display: flex; justify-content: center; margin-top: clamp(16px, 2.2vw, 30px); }
+    .fig svg { width: 100%; height: auto; display: block; }
+    .fig--diagram svg { max-width: 1060px; max-height: 47vh; }
+    .fig--flow svg    { max-width: 1160px; max-height: 44vh; }
+    /* svg token helpers */
+    .g-box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .slide.dark .g-box { fill: var(--surface-dk); stroke: var(--border-dk); }
+    .g-box--acc { stroke: var(--accent); stroke-width: 1.75; }
+    .g-node { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .slide.dark .g-node { fill: var(--surface-dk); stroke: var(--border-dk); }
+    .g-line { stroke: var(--border); stroke-width: 1.5; fill: none; }
+    .slide.dark .g-line { stroke: var(--border-dk); }
+    .g-arrow { stroke: var(--accent); stroke-width: 2; fill: none; }
+    .g-fill-acc { fill: var(--accent); }
+    .g-t   { font-family: var(--font-body); fill: var(--fg); }
+    .slide.dark .g-t { fill: var(--fg-on-dk); }
+    .g-t--mut { fill: var(--muted); }
+    .slide.dark .g-t--mut { fill: var(--muted-on-dk); }
+    .g-t--acc { fill: var(--accent); font-family: var(--font-mono); }
+    .g-disp { font-family: var(--font-display); font-weight: 600; }
+    .g-mono { font-family: var(--font-mono); }
+
+    /* comparison table */
+    .cmp { width: 100%; max-width: 1120px; margin-top: clamp(18px, 2.4vw, 34px); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; z-index: 2; position: relative; }
+    .slide.dark .cmp { border-color: var(--border-dk); }
+    .cmp-row { display: grid; grid-template-columns: 1.05fr 1fr 1.35fr; border-top: 1px solid var(--border); }
+    .slide.dark .cmp-row { border-top-color: var(--border-dk); }
+    .cmp-row:first-child { border-top: none; }
+    .cmp-cell { padding: 11px 18px; font-size: 14.5px; line-height: 1.4; border-left: 1px solid var(--border); }
+    .slide.dark .cmp-cell { border-left-color: var(--border-dk); }
+    .cmp-cell:first-child { border-left: none; }
+    .cmp-dim { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); align-self: center; }
+    .slide.dark .cmp-dim { color: var(--muted-on-dk); }
+    .cmp-bot { color: var(--muted); align-self: center; }
+    .slide.dark .cmp-bot { color: var(--muted-on-dk); }
+    .cmp-agent { color: var(--fg); align-self: center; }
+    .slide.dark .cmp-agent { color: var(--fg-on-dk); }
+    .cmp-head { background: var(--surface); }
+    .slide.dark .cmp-head { background: var(--surface-dk); }
+    .cmp-head .cmp-cell { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .cmp-head .cmp-h-agent { color: var(--accent); }
+
+    /* scorecard */
+    .score { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(22px, 3.4vw, 52px); width: 100%; max-width: 1080px; margin-top: clamp(18px, 2.4vw, 34px); align-items: center; z-index: 2; position: relative; }
+    .crits { display: flex; flex-direction: column; gap: clamp(14px, 1.8vw, 22px); }
+    .crit { border-left: 2px solid var(--accent); padding-left: 16px; }
+    .crit h4 { font-family: var(--font-display); font-weight: 600; font-size: clamp(17px, 1.5vw, 21px); margin: 0 0 4px; letter-spacing: -.01em; }
+    .crit p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .slide.dark .crit p { color: var(--muted-on-dk); }
+    .crit .scale { font-family: var(--font-mono); color: var(--accent); font-size: 12.5px; letter-spacing: .04em; }
+    .bands { display: flex; flex-direction: column; gap: 10px; }
+    .band { padding: 15px 20px; border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 3px; }
+    .band-1 { background: var(--accent); color: var(--bg); }
+    .band-2 { background: color-mix(in oklab, var(--accent), transparent 48%); color: var(--fg); }
+    .band-3 { background: color-mix(in oklab, var(--accent), transparent 82%); color: var(--fg); }
+    .slide.dark .band-2, .slide.dark .band-3 { color: var(--fg-on-dk); }
+    .band-k { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .08em; }
+    .band-d { font-size: 13px; opacity: .92; }
+
+    /* ── entrance (staggered) ────────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--d, 0) * 85ms); }
+    .in-view .reveal { opacity: 1; transform: none; }
+
+    /* ── chrome ──────────────────────────────────────────────────────── */
+    .deck-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 60; transition: width .45s var(--ease); }
+    .brandbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px clamp(28px, 5vw, 56px);
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--fg); pointer-events: none;
+    }
+    body[data-theme="dark"] .brandbar { color: var(--fg-on-dk); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+    .brand .sq { width: 10px; height: 10px; background: var(--accent); display: inline-block; }
+    .brand-meta { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+    body[data-theme="dark"] .brand-meta { color: var(--muted-on-dk); }
+    .brand-meta .sep { opacity: .5; }
+    #deck-section { color: var(--accent); }
+
+    /* ── speaker notes panel ─────────────────────────────────────────── */
+    .notes-panel {
+      position: fixed; right: clamp(20px, 4vw, 44px); bottom: 64px; z-index: 70;
+      width: min(440px, 80vw); max-height: 52vh; overflow: auto;
+      background: var(--paper-dk); color: var(--fg-on-dk);
+      border: 1px solid var(--border-dk); border-radius: var(--radius-md);
+      padding: 22px 24px; box-shadow: 0 24px 70px rgba(0,0,0,.4);
+      opacity: 0; transform: translateY(14px); pointer-events: none;
+      transition: opacity var(--motion-base) var(--ease), transform var(--motion-base) var(--ease);
+    }
+    .notes-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+    .np-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+    .np-body { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--fg-on-dk); margin: 0; }
+
+
+    /* ══════════════════════════════════════════════════════════════════
+       DECK KIT — reusable graphic components, tokens only, height-safe.
+       Injected into every lesson deck on top of the base engine (which
+       already provides: fig/g-* svg helpers, cmp table, score/bands,
+       pipeline, cards, quote). All heights are capped or naturally flow,
+       so nothing overflows a slide.
+       ══════════════════════════════════════════════════════════════════ */
+
+    /* ── big stat (breath slide) ───────────────────────────────────────── */
+    .stat-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(140px, 24vw, 330px); line-height: .82; letter-spacing: -.06em; color: var(--accent); margin: 0 0 18px; }
+    .stat-num .unit { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: .3em; letter-spacing: 0; vertical-align: .42em; margin-left: 6px; }
+    .stat-caption { font-family: var(--font-body); font-size: clamp(18px, 1.6vw, 25px); line-height: 1.4; max-width: 30ch; margin: 0 auto; color: var(--muted-on-dk); }
+    .slide.light .stat-caption { color: var(--muted); }
+
+    /* ── numbered anatomy list (N parts / steps / components) ──────────── */
+    .formula { width: 100%; max-width: 1060px; margin-top: clamp(14px, 2vw, 28px); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; position: relative; z-index: 2; }
+    .slide.dark .formula { border-color: var(--border-dk); }
+    .frow { display: grid; grid-template-columns: 60px 1.05fr 1.5fr; align-items: stretch; border-top: 1px solid var(--border); }
+    .slide.dark .frow { border-top-color: var(--border-dk); }
+    .frow:first-child { border-top: none; }
+    .fnum { font-family: var(--font-mono); font-size: 15px; color: var(--accent); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); background: var(--surface); }
+    .slide.dark .fnum { border-right-color: var(--border-dk); background: var(--surface-dk); }
+    .fname { padding: 12px 20px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.35vw, 20px); align-self: center; }
+    .fq { padding: 12px 20px; font-size: 13.5px; color: var(--muted); border-left: 1px solid var(--border); align-self: center; line-height: 1.4; }
+    .slide.dark .fq { color: var(--muted-on-dk); border-left-color: var(--border-dk); }
+    .fkey { margin-top: 14px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .05em; color: var(--accent); z-index: 2; position: relative; }
+
+    /* ── prompt / template mock (code-style card) ──────────────────────── */
+    .mock { width: 100%; max-width: 900px; margin-top: clamp(14px, 2vw, 28px); background: var(--surface-dk); border: 1px solid var(--border-dk); border-radius: var(--radius-md); padding: 24px 30px; font-family: var(--font-mono); font-size: 14.5px; line-height: 1.95; color: var(--fg-on-dk); position: relative; z-index: 2; }
+    .slide.light .mock { background: var(--surface); border-color: var(--border); color: var(--fg); }
+    .mock .k { color: var(--accent); }
+    .mock .ph { color: var(--muted-on-dk); }
+    .slide.light .mock .ph { color: var(--muted); }
+
+    /* ── comparison table — 2-column transform variant ─────────────────── */
+    .cmp--2 .cmp-row { grid-template-columns: 1fr 1.4fr; }
+
+    /* ── layered stack (e.g. 3-layer defence / verification) ───────────── */
+    .layers { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1000px; margin-top: clamp(14px, 2vw, 28px); position: relative; z-index: 2; }
+    .layer { display: grid; grid-template-columns: 56px 1fr; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+    .slide.dark .layer { border-color: var(--border-dk); background: var(--surface-dk); }
+    .layer-n { align-self: stretch; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 15px; color: var(--bg); background: var(--accent); }
+    .layer-b { padding: 16px 22px; }
+    .layer-b h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(16px, 1.5vw, 21px); margin: 0 0 4px; letter-spacing: -.01em; }
+    .layer-b p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .slide.dark .layer-b p { color: var(--muted-on-dk); }
+    /* fade the accent down the stack: put class layer--2 / layer--3 on rows */
+    .layer--2 .layer-n { background: color-mix(in oklab, var(--accent), transparent 40%); }
+    .layer--3 .layer-n { background: color-mix(in oklab, var(--accent), transparent 68%); color: var(--fg); }
+
+    /* ── two-column before/after or pro/con ────────────────────────────── */
+    .vs { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 28px); width: 100%; max-width: 1040px; margin-top: clamp(14px, 2vw, 28px); position: relative; z-index: 2; }
+    .vs-col { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px 24px; background: var(--surface); }
+    .slide.dark .vs-col { border-color: var(--border-dk); background: var(--surface-dk); }
+    .vs-col.on { border-color: color-mix(in oklab, var(--accent), transparent 45%); }
+    .vs-h { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+    .slide.dark .vs-h { color: var(--muted-on-dk); }
+    .vs-col.on .vs-h { color: var(--accent); }
+    .vs-item { font-size: 15px; line-height: 1.5; margin: 0 0 10px; padding-left: 18px; position: relative; color: var(--fg); }
+    .slide.dark .vs-item { color: var(--fg-on-dk); }
+    .vs-item::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .vs-item:last-child { margin-bottom: 0; }
+
+    /* ── small metric row (up to 4 KPIs) ───────────────────────────────── */
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 32px); width: 100%; max-width: 1000px; margin-top: clamp(18px, 2.4vw, 36px); position: relative; z-index: 2; }
+    .kpi { border-top: 2px solid var(--accent); padding-top: 16px; }
+    .kpi-num { font-family: var(--font-display); font-weight: 700; font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.03em; color: var(--accent); }
+    .kpi-num .u { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: .34em; vertical-align: .3em; margin-left: 3px; }
+    .kpi-lbl { margin-top: 10px; font-size: 14.5px; line-height: 1.4; color: var(--muted); max-width: 24ch; }
+    .slide.dark .kpi-lbl { color: var(--muted-on-dk); }
+
+    /* ── checklist (definition of done / criteria) ─────────────────────── */
+    .clist { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; width: 100%; max-width: 1040px; margin-top: clamp(16px, 2vw, 30px); position: relative; z-index: 2; }
+    .citem { display: grid; grid-template-columns: 26px 1fr; align-items: start; gap: 4px; font-size: 15.5px; line-height: 1.45; color: var(--fg); }
+    .slide.dark .citem { color: var(--fg-on-dk); }
+    .citem::before { content: "✓"; font-family: var(--font-mono); color: var(--accent); font-size: 15px; line-height: 1.5; }
+
+    /* ── callout (highlighted principle / warning) ─────────────────────── */
+    .callout { width: 100%; max-width: 960px; margin-top: clamp(16px, 2vw, 30px); border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 20px 26px; position: relative; z-index: 2; }
+    .callout-k { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 8px; }
+    .callout p { margin: 0; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.5; color: var(--fg); }
+    .slide.dark .callout p { color: var(--fg-on-dk); }
+
+    /* ── tag list (topics / scope) ─────────────────────────────────────── */
+    .taglist { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(20px, 2.6vw, 40px); max-width: 74ch; position: relative; z-index: 2; }
+    .tag { font-family: var(--font-mono); font-size: 14px; letter-spacing: .02em; padding: 11px 20px; border-radius: var(--radius-pill); border: 1px solid var(--border); color: var(--fg); transition: border-color var(--motion-base), color var(--motion-base); }
+    .slide.dark .tag { border-color: var(--border-dk); color: var(--fg-on-dk); }
+    .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── name grid (tools / stack cells) ───────────────────────────────── */
+    .namegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; width: 100%; max-width: 1120px; margin-top: clamp(20px, 2.6vw, 40px); background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; position: relative; z-index: 2; }
+    .slide.dark .namegrid { background: var(--border-dk); border-color: var(--border-dk); }
+    .name { background: var(--bg); padding: 22px 20px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.4vw, 20px); letter-spacing: -.01em; display: flex; flex-direction: column; gap: 8px; }
+    .slide.dark .name { background: var(--paper-dk); }
+    .name span { font-family: var(--font-mono); font-weight: 400; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+
+    /* ── contact strip (close slide) ───────────────────────────────────── */
+    .contact { display: flex; gap: clamp(20px, 3vw, 40px); flex-wrap: wrap; justify-content: center; margin-top: clamp(28px, 3vw, 40px); font-family: var(--font-mono); font-size: 14px; letter-spacing: .04em; color: var(--muted-on-dk); position: relative; z-index: 2; }
+    .slide.light .contact { color: var(--muted); }
+    .accentlink { color: var(--accent); }
+
+    /* ── kit responsive collapse ───────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .namegrid { grid-template-columns: repeat(2, 1fr); }
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .vs, .clist, .kpis, .namegrid { grid-template-columns: 1fr; }
+      .frow { grid-template-columns: 48px 1fr; }
+      .frow .fq { display: none; }
+    }
+
+    /* ── responsive ──────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .grid.cols-3, .grid.cols-4, .pipeline { grid-template-columns: repeat(2, 1fr); }
+      .slide { padding-left: 28px; padding-right: 28px; }
+    }
+    @media (max-width: 560px) {
+      .grid.cols-2, .grid.cols-3, .grid.cols-4, .pipeline, .score { grid-template-columns: 1fr; }
+      .cmp-row { grid-template-columns: 1fr; }
+      .covermeta { gap: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      html, body { scroll-behavior: auto; }
+    }
+    @media print {
+      body { display: block; overflow: visible; height: auto; }
+      .slide { height: 100vh; page-break-after: always; }
+      .brandbar, .deck-progress, .notes-panel, .field { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 01 · COVER ─────────────────────────────────────────────────────── -->
+  <section class="slide hero light center" data-section="Nguyên liệu" data-screen-label="01 Cover"
+    data-notes="Agent thông minh tới đâu cũng không đoán được nội dung tệp bạn chưa đưa. Bài này về nguyên liệu: đưa tài liệu vào thế nào, bao nhiêu là đủ, và cách để nhiều cuộc trò chuyện dùng chung một bộ tệp.">
+    <canvas class="field" aria-hidden="true"></canvas>
+    <p class="eyebrow reveal" style="--d:0">Khoá học AI Agent · Bài 05</p>
+    <h1 class="h-hero reveal" style="--d:1" data-scramble>Cho agent đủ ngữ cảnh: tệp, ảnh, thư mục</h1>
+    <p class="lead reveal" style="--d:2">Agent không đoán được nội dung tệp mà bạn chưa đưa cho nó. Đưa đúng nguyên liệu là việc của bạn — và nó đổi hẳn chất lượng câu trả lời.</p>
+    <div class="covermeta reveal" style="--d:3">
+      <div class="cm"><span class="cm-k">Thời lượng</span><span class="cm-v">55 phút</span></div>
+      <div class="cm"><span class="cm-k">Học xong</span><span class="cm-v">Đưa nguyên liệu đúng cách</span></div>
+      <div class="cm"><span class="cm-k">Phần</span><span class="cm-v">02 · Đưa việc cho agent</span></div>
+    </div>
+  </section>
+
+  <!-- 02 · TÌNH HUỐNG ────────────────────────────────────────────────── -->
+  <section class="slide dark" data-section="Tình huống" data-screen-label="02 Tình huống"
+    data-notes="Chị Loan làm nhân sự, hỏi về ngày phép nhân viên thử việc. Agent trả một con số nghe hợp lý, nhưng đó là quy định chung của luật, không phải quy định riêng của công ty chị. Agent không sai — nó không CÓ sổ tay nhân sự của công ty. Bài 05 và bài 07 giải quyết đúng vấn đề đó, theo hai cách.">
+    <span class="ghost">02</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">02</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Tình huống · Chị Loan, nhân sự</p>
+    <h2 class="h-xl reveal" style="--d:1">Một con số nghe rất <em>hợp lý</em></h2>
+    <div class="grid cols-2 reveal" style="--d:2">
+      <div class="card">
+        <span class="c-nb">Bài 05 · Ngữ cảnh</span>
+        <h3>Đưa tài liệu vào ngay lúc đó</h3>
+        <p>Đính sổ tay nhân sự vào cuộc trò chuyện, cho <strong style="color:var(--fg-on-dk)">một</strong> việc đang làm. Hết cuộc trò chuyện là hết.</p>
+      </div>
+      <div class="card">
+        <span class="c-nb">Bài 07 · Kho tri thức</span>
+        <h3>Tải một lần, dùng cho mọi việc</h3>
+        <p>Tải sổ tay lên một kho, rồi <strong style="color:var(--fg-on-dk)">mọi</strong> cuộc trò chuyện sau đều tra được. Đó là bài sau.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · NGỮ CẢNH LÀ GÌ (layers) ───────────────────────────────────── -->
+  <section class="slide light" data-section="Ngữ cảnh" data-screen-label="03 Ngữ cảnh là gì"
+    data-notes="Ngữ cảnh là toàn bộ những gì agent đang thấy trên bàn khi trả lời. Hai điều phải nhớ: ngữ cảnh có giới hạn (bàn có kích thước, nhồi quá nó bỏ bớt cái cũ nhất), và ngữ cảnh hết cuộc trò chuyện là hết — mở chat mới là bàn sạch trơn.">
+    <span class="ghost">03</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">03</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Ngữ cảnh là gì</p>
+    <h2 class="h-md reveal" style="--d:1">Mọi thứ agent đang thấy trên <em>bàn</em></h2>
+    <div class="layers reveal" style="--d:2">
+      <div class="layer"><div class="layer-n">01</div><div class="layer-b"><h3>Yêu cầu bạn vừa gõ</h3><p>Câu lệnh mới nhất trong khung chat.</p></div></div>
+      <div class="layer"><div class="layer-n">02</div><div class="layer-b"><h3>Cả cuộc trò chuyện này từ đầu</h3><p>Mọi lượt trao đổi cho tới lúc này.</p></div></div>
+      <div class="layer layer--2"><div class="layer-n">03</div><div class="layer-b"><h3>Các tệp bạn đã đính kèm</h3><p>Tài liệu đưa vào trong cuộc trò chuyện này.</p></div></div>
+      <div class="layer layer--2"><div class="layer-n">04</div><div class="layer-b"><h3>Thư mục / không gian dự án đang gắn</h3><p>Bộ tệp bền vững nhiều cuộc trò chuyện cùng thấy.</p></div></div>
+      <div class="layer layer--3"><div class="layer-n">05</div><div class="layer-b"><h3>Kết quả các bước nó vừa làm</h3><p>Tra web, đọc tài liệu, đọc email trong lượt này.</p></div></div>
+    </div>
+    <p class="fkey reveal" style="--d:3">BÀN CÓ GIỚI HẠN · HẾT CUỘC TRÒ CHUYỆN LÀ HẾT</p>
+  </section>
+
+  <!-- 04 · LOẠI TỆP (namegrid) ───────────────────────────────────────── -->
+  <section class="slide dark" data-section="Loại tệp" data-screen-label="04 Loại tệp"
+    data-notes="Các loại tệp dùng được. Văn bản thuần (txt, md, csv, json) nhẹ và chính xác nhất. Word thường tốt hơn PDF. Cảnh báo lớn nhất: PDF scan (ảnh chụp trang giấy, không bôi đen được chữ) trích chữ khó và hay sai dấu tiếng Việt và số — luôn đối chiếu con số bằng mắt.">
+    <span class="ghost">04</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">04</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Đính kèm · Loại tệp</p>
+    <h2 class="h-md reveal" style="--d:1">Sáu loại tệp agent <em>đọc</em> được</h2>
+    <div class="namegrid reveal" style="--d:2">
+      <div class="name">Văn bản<span>txt · md · csv · json</span></div>
+      <div class="name">Word<span>chữ · tiêu đề · bảng</span></div>
+      <div class="name">Excel<span>dữ liệu các sheet</span></div>
+      <div class="name">PDF<span>chữ · cấu trúc · bảng</span></div>
+      <div class="name">PowerPoint<span>chữ trên slide · ghi chú</span></div>
+      <div class="name">Ảnh<span>đọc chữ · mô tả nội dung</span></div>
+    </div>
+    <div class="callout reveal" style="--d:3">
+      <span class="callout-k">Lưu ý · PDF scan</span>
+      <p>PDF là ảnh chụp giấy (không bôi đen chọn được chữ) thì trích chữ hay sai dấu và số. Luôn đối chiếu con số quan trọng bằng mắt.</p>
+    </div>
+  </section>
+
+  <!-- 05 · BAO NHIÊU LÀ ĐỦ (big stat) ────────────────────────────────── -->
+  <section class="slide hero light center" data-section="Bao nhiêu là đủ" data-screen-label="05 Big stat"
+    data-notes="Để slide này thở. Đừng đính cả kho. Đính 30 tệp cho nó đủ thông tin là phản tác dụng: bàn chật, nó lẫn nguồn, bạn không kiểm được nó lấy số từ đâu. Đính 2 tới 5 tệp đúng việc. Cần nhiều hơn là dấu hiệu bạn cần kho tri thức — bài 07.">
+    <canvas class="field" aria-hidden="true"></canvas>
+    <p class="eyebrow reveal" style="--d:0">Đính bao nhiêu là đủ</p>
+    <div class="stat-num reveal" style="--d:1">2–5<span class="unit">tệp</span></div>
+    <p class="stat-caption reveal" style="--d:2">đính đúng việc, không đính cả kho. Cần nhiều hơn nữa là dấu hiệu bạn cần kho tri thức — bài 07.</p>
+  </section>
+
+  <!-- 06 · CHỈ DẪN TỪNG TỆP (mock) ───────────────────────────────────── -->
+  <section class="slide dark" data-section="Chỉ dẫn" data-screen-label="06 Chỉ dẫn từng tệp"
+    data-notes="Đừng để agent tự đoán tệp nào dùng làm gì. Nói rõ: tệp nào là số liệu (nguồn duy nhất), tệp nào chỉ làm mẫu cấu trúc và giọng văn (đừng lấy số từ đó), tệp nào chỉ tham khảo. Một câu chỉ dẫn đổi cả chất lượng. Và bắt nó ghi nguồn từng con số để bạn kiểm trong 30 giây.">
+    <span class="ghost">06</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">06</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Nói rõ mỗi tệp dùng để làm gì</p>
+    <h2 class="h-md reveal" style="--d:1">Một câu chỉ dẫn đổi cả chất <em>lượng</em></h2>
+    <div class="mock reveal" style="--d:2">
+      <span class="k">Tôi đính kèm 3 tệp:</span><br>
+      — <span class="ph">bao-cao-chi-phi-thang-07.xlsx</span>: số liệu thật, nguồn duy nhất cho mọi con số<br>
+      — <span class="ph">ke-hoach-nam-2026.pdf</span>: chỉ lấy con số ngân sách đã duyệt<br>
+      — <span class="ph">bao-cao-thang-06.docx</span>: làm mẫu cấu trúc và giọng, <span class="k">không</span> lấy số<br>
+      <span class="k">Việc:</span> viết báo cáo chi phí tháng 07 theo đúng cấu trúc bản tháng 06.<br>
+      <span class="k">Với mỗi con số, ghi trong ngoặc lấy từ ô nào của tệp số liệu.</span>
+    </div>
+  </section>
+
+  <!-- 07 · THƯ MỤC / PROJECT (cmp) ───────────────────────────────────── -->
+  <section class="slide light" data-section="Thư mục" data-screen-label="07 Thư mục / project"
+    data-notes="Tính năng nhiều người bỏ sót. ChatGPT và Claude gọi là Projects, công cụ khác gọi thư mục, không gian, workspace. Ý tưởng giống nhau: một chỗ chứa tệp bền vững mà nhiều cuộc trò chuyện cùng thấy. Một thư mục cho một dự án hoặc một loại việc lặp lại. Mẹo: thư mục Mau-tai-lieu chứa các bản mẫu chuẩn của công ty.">
+    <span class="ghost">07</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">07</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Ngữ cảnh sống lâu hơn một phiên</p>
+    <h2 class="h-md reveal" style="--d:1">Thư mục giữ tệp qua từng <em>phiên</em></h2>
+    <div class="cmp reveal" style="--d:2">
+      <div class="cmp-row cmp-head">
+        <div class="cmp-cell">Khả năng</div>
+        <div class="cmp-cell">Không thư mục</div>
+        <div class="cmp-cell cmp-h-agent">Có thư mục / project</div>
+      </div>
+      <div class="cmp-row"><div class="cmp-cell cmp-dim">Tệp bạn tải lên</div><div class="cmp-cell cmp-bot">Mất khi hết phiên</div><div class="cmp-cell cmp-agent">Lưu bền vững</div></div>
+      <div class="cmp-row"><div class="cmp-cell cmp-dim">Tệp agent tạo ra</div><div class="cmp-cell cmp-bot">Phải tải về ngay</div><div class="cmp-cell cmp-agent">Nằm trong thư mục, mở lại được sau</div></div>
+      <div class="cmp-row"><div class="cmp-cell cmp-dim">Cuộc trò chuyện khác</div><div class="cmp-cell cmp-bot">Không thấy gì</div><div class="cmp-cell cmp-agent">Gắn cùng thư mục là thấy hết tệp</div></div>
+      <div class="cmp-row"><div class="cmp-cell cmp-dim">Xem lại ở đâu</div><div class="cmp-cell cmp-bot">Không có</div><div class="cmp-cell cmp-agent">Trang quản lý tệp của project</div></div>
+    </div>
+  </section>
+
+  <!-- 08 · NGUYÊN TẮC (quote) ────────────────────────────────────────── -->
+  <section class="slide hero dark center" data-section="Nguyên tắc" data-screen-label="08 Nguyên tắc"
+    data-notes="Nói gần như nguyên văn. Đây là câu chốt của cả bài: nguyên liệu là việc của bạn. Nó không tự biết cái nó chưa được đưa, và một agent tốt sẽ không bịa — nó dùng cái nó có, tức kiến thức chung, và đó chính là chỗ sai của chị Loan.">
+    <canvas class="field" aria-hidden="true"></canvas>
+    <div class="quote-mark reveal" style="--d:0">&ldquo;</div>
+    <p class="quote-text reveal" style="--d:1">Agent không đoán được nội dung tệp bạn <em>chưa</em> đưa.</p>
+    <p class="quote-author reveal" style="--d:2">— Nguyên tắc cốt lõi · Bài 05</p>
+  </section>
+
+  <!-- 09 · CUỘC TRÒ CHUYỆN QUÁ DÀI (pipeline 3) ──────────────────────── -->
+  <section class="slide light" data-section="Chuyển giao" data-screen-label="09 Cuộc trò chuyện dài"
+    data-notes="Triệu chứng cuộc trò chuyện quá dài: agent quên điều bạn nói ở đầu, lặp lại việc đã làm, trả lời lệch hướng. Ba cách theo thứ tự nên thử. Cách 2 — bản chuyển giao sang chat mới — là cách tốt nhất cho việc dài nhiều ngày: bảo nó tóm tắt mục tiêu, quyết định đã chốt, ràng buộc, việc đã xong, việc còn lại, dưới 300 từ, rồi dán sang chat mới.">
+    <span class="ghost">09</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">09</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Khi agent bắt đầu quên</p>
+    <h2 class="h-md reveal" style="--d:1">Cuộc trò chuyện quá dài thì <em>chuyển</em> giao</h2>
+    <div class="pipeline reveal" style="--d:2;grid-template-columns:repeat(3,1fr);max-width:960px">
+      <div class="step"><span class="nb">Cách 1</span><h3>Nhắc lại gọn</h3><p>"Nhắc lại các ràng buộc cố định: 3 tới 5 dòng. Giờ tiếp tục với việc sau."</p></div>
+      <div class="step"><span class="nb">Cách 2</span><h3>Chuyển giao sang chat mới</h3><p>Bảo nó viết bản tổng kết dưới 300 từ, dán sang cuộc trò chuyện mới. Bàn sạch mà không mất thông tin.</p></div>
+      <div class="step"><span class="nb">Cách 3</span><h3>Đưa vào chỗ bền vững</h3><p>Thứ cứ phải nhắc lại nhiều lần thì đưa vào bộ nhớ, kho tri thức, kỹ năng hoặc thư mục.</p></div>
+    </div>
+  </section>
+
+  <!-- 10 · TIÊU CHÍ ĐẠT (clist) ──────────────────────────────────────── -->
+  <section class="slide dark" data-section="Tiêu chí" data-screen-label="10 Tiêu chí đạt"
+    data-notes="Ba thứ phải tự làm được sau bài này. Nhấn mạnh mẹo bắt agent chỉ nguồn cho từng con số — rẻ và cứu bạn nhiều lần. Với ảnh chụp giấy tờ, bắt nó ghi [không chắc] cạnh chỗ đọc không chắc. Và một lưu ý bảo mật: tải tài liệu nội bộ lên chatbot đám mây công cộng là đưa dữ liệu công ty ra ngoài — tài liệu nhạy cảm thì đọc bài 18 trước.">
+    <span class="ghost">10</span>
+    <div class="rail reveal" style="--d:0"><span class="rail-num">10</span><span class="rail-line"></span></div>
+    <p class="eyebrow reveal" style="--d:0">Bài tập · Tiêu chí đạt</p>
+    <h2 class="h-md reveal" style="--d:1">Ba thứ bạn phải <em>tự</em> làm được</h2>
+    <div class="clist reveal" style="--d:2">
+      <div class="citem">Thư mục / project hiện đủ tệp bạn tải lên và tệp agent tạo ra</div>
+      <div class="citem">Cuộc trò chuyện mới đọc được tệp cũ mà không phải đính lại</div>
+      <div class="citem">Bắt agent chỉ nguồn cho từng con số, kiểm được ít nhất 3 số</div>
+      <div class="citem">Viết yêu cầu có chỉ dẫn rõ cho từng tệp trước khi giao việc</div>
+      <div class="citem">Làm bản chuyển giao khi cuộc trò chuyện quá dài</div>
+      <div class="citem">Đọc ảnh chụp giấy tờ, bắt ghi [không chắc] để kiểm bằng mắt</div>
+    </div>
+  </section>
+
+  <!-- 11 · MANG VỀ / CLOSE ───────────────────────────────────────────── -->
+  <section class="slide hero dark center" data-section="Mang về" data-screen-label="11 Close"
+    data-notes="Chốt bài. Nguyên liệu là việc của bạn. Nói rõ mỗi tệp dùng để làm gì. Đính 2 tới 5 tệp đúng việc. Việc kéo dài thì gắn thư mục; cuộc trò chuyện quá dài thì làm bản chuyển giao. Bắt nó chỉ nguồn từng con số. Bài tiếp theo: agent dùng công cụ, và cách bạn kiểm tra nó thật sự lấy thông tin ở đâu.">
+    <canvas class="field" aria-hidden="true"></canvas>
+    <p class="eyebrow reveal" style="--d:0">Mang về · Bài tiếp theo</p>
+    <h2 class="h-hero reveal" style="--d:1" data-scramble>Nguyên liệu là việc của bạn, không phải của agent</h2>
+    <p class="lead reveal" style="--d:2">Nói rõ mỗi tệp dùng để làm gì. Đính 2 tới 5 tệp đúng việc, không đính cả kho. Việc kéo dài thì gắn thư mục, cuộc trò chuyện quá dài thì chuyển giao. Và luôn bắt nó chỉ nguồn cho từng con số.</p>
+    <div class="contact reveal" style="--d:3">
+      <span class="accentlink">Bài 06 · Agent dùng công cụ, và cách bạn kiểm tra nó</span>
+      <span>Khoá học AI Agent cho người đi làm</span>
+    </div>
+  </section>
+
+  <!-- chrome -->
+  <div class="deck-progress" id="deck-progress" aria-hidden="true"></div>
+  <div class="brandbar" aria-hidden="true">
+    <div class="brand"><span class="sq"></span>AI Agent · Người đi làm</div>
+    <div class="brand-meta"><span id="deck-section">Nền tảng</span><span class="sep">/</span><span id="deck-counter">01 / 11</span></div>
+  </div>
+
+  <!-- speaker-notes panel -->
+  <div class="notes-panel" id="notes-panel" aria-hidden="true">
+    <p class="np-label" id="np-label">Speaker notes · 01</p>
+    <p class="np-body" id="np-body"></p>
+  </div>
+
+  <script>
+    (function () {
+      var slides   = document.querySelectorAll('.slide');
+      var counter  = document.getElementById('deck-counter');
+      var sectionEl= document.getElementById('deck-section');
+      var progress = document.getElementById('deck-progress');
+      var KEY      = 'od-deck-pos';
+      var active   = 0;
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function scrollContainers() {
+        return [document.scrollingElement, document.documentElement, document.body]
+          .filter(Boolean)
+          .filter(function (el, idx, arr) { return arr.indexOf(el) === idx; });
+      }
+      function scrollLeftOf(el) {
+        if (!el) return 0;
+        try { return Number(el.scrollLeft) || 0; } catch (_) { return 0; }
+      }
+      function activeScrollLeft() {
+        var candidates = scrollContainers();
+        var best = 0;
+        for (var i = 0; i < candidates.length; i++) {
+          var left = scrollLeftOf(candidates[i]);
+          if (Math.abs(left) > Math.abs(best)) best = left;
+        }
+        return best;
+      }
+      function scrollToLeft(left, behavior) {
+        var candidates = scrollContainers();
+        for (var i = 0; i < candidates.length; i++) {
+          try { candidates[i].scrollLeft = left; } catch (_) {}
+          try { candidates[i].scrollTo({ left: left, behavior: behavior || 'smooth' }); } catch (_) {}
+        }
+      }
+      function setActive(i) {
+        active = i;
+        var s = slides[i];
+        if (counter)   counter.textContent  = pad(i + 1) + ' / ' + pad(slides.length);
+        if (progress)  progress.style.width = (((i + 1) / slides.length) * 100) + '%';
+        if (sectionEl && s) sectionEl.textContent = s.getAttribute('data-section') || '';
+        if (s) document.body.setAttribute('data-theme', s.classList.contains('dark') ? 'dark' : 'light');
+        if (s) s.classList.add('in-view');
+        try { localStorage.setItem(KEY, String(i)); } catch (_) {}
+        if (window.__odNotesSync) window.__odNotesSync(i);
+      }
+      function go(i) {
+        var next = Math.max(0, Math.min(slides.length - 1, i));
+        setActive(next);
+        scrollToLeft(next * window.innerWidth, 'smooth');
+      }
+      function syncFromScroll() {
+        var i = Math.round(activeScrollLeft() / window.innerWidth);
+        if (i !== active && i >= 0 && i < slides.length) setActive(i);
+      }
+      function onKey(e) {
+        if (e.defaultPrevented) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if      (e.key === 'ArrowRight' || e.key === ' '       || e.key === 'PageDown') { e.preventDefault(); go(active + 1); }
+        else if (e.key === 'ArrowLeft'  || e.key === 'PageUp')                            { e.preventDefault(); go(active - 1); }
+        else if (e.key === 'Home')                                                        { e.preventDefault(); go(0); }
+        else if (e.key === 'End')                                                         { e.preventDefault(); go(slides.length - 1); }
+      }
+
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+      document.addEventListener('scroll', syncFromScroll, { passive: true, capture: true });
+      window.addEventListener('scroll', syncFromScroll,   { passive: true });
+
+      document.body.setAttribute('tabindex', '-1');
+      document.body.style.outline = 'none';
+      function focusDeck() { try { window.focus(); document.body.focus({ preventScroll: true }); } catch (_) {} }
+      document.addEventListener('mousedown', focusDeck);
+      window.addEventListener('load', focusDeck);
+      focusDeck();
+
+      try {
+        var saved = parseInt(localStorage.getItem(KEY) || '0', 10);
+        if (!isNaN(saved) && saved >= 0 && saved < slides.length) {
+          setActive(saved);
+          scrollToLeft(saved * window.innerWidth, 'instant');
+        } else {
+          setActive(0);
+        }
+      } catch (_) { setActive(0); }
+    })();
+
+    /* ── reveal-on-active ──────────────────────────────────────────────── */
+    (function () {
+      var slides = document.querySelectorAll('.slide');
+      if (!('IntersectionObserver' in window)) {
+        slides.forEach(function (s) { s.classList.add('in-view'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && en.intersectionRatio > 0.5) en.target.classList.add('in-view');
+        });
+      }, { threshold: [0.5] });
+      slides.forEach(function (s) { io.observe(s); });
+    })();
+
+    /* ── kinetic decode on [data-scramble] headlines ───────────────────── */
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var targets = [].slice.call(document.querySelectorAll('[data-scramble]'));
+      if (!targets.length) return;
+      var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ01<>/#*{}'.split('');
+
+      targets.forEach(function (el) { el.setAttribute('data-final', el.textContent); });
+      if (reduce) return;
+
+      function run(el) {
+        if (el.__running) return;
+        el.__running = true;
+        var finalText = el.getAttribute('data-final') || el.textContent;
+        var len = finalText.length;
+        var revealAt = [];
+        for (var i = 0; i < len; i++) revealAt[i] = Math.floor(Math.random() * 16) + i * 0.85;
+        var last = Math.max.apply(null, revealAt);
+        var frame = 0;
+        function tick() {
+          var out = '';
+          for (var i = 0; i < len; i++) {
+            var c = finalText[i];
+            if (c === ' ') { out += ' '; continue; }
+            out += (frame >= revealAt[i]) ? c : glyphs[Math.floor(Math.random() * glyphs.length)];
+          }
+          el.textContent = out;
+          frame++;
+          if (frame <= last + 1) requestAnimationFrame(tick);
+          else { el.textContent = finalText; el.__running = false; }
+        }
+        tick();
+      }
+
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && en.intersectionRatio > 0.6) run(en.target);
+        });
+      }, { threshold: [0.6] });
+      targets.forEach(function (el) { io.observe(el); });
+    })();
+
+    /* ── reactive halftone dot-field on breath slides ──────────────────── */
+    (function () {
+      var fields = [].slice.call(document.querySelectorAll('canvas.field'));
+      if (!fields.length) return;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f6bff';
+      var slides = [].slice.call(document.querySelectorAll('.slide'));
+      var pointer = { x: -9999, y: -9999 };
+
+      window.addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+      window.addEventListener('pointerout', function () { pointer.x = -9999; pointer.y = -9999; });
+
+      function activeIndex() {
+        var left = 0;
+        [document.scrollingElement, document.documentElement, document.body].forEach(function (c) {
+          if (c) { var v = Number(c.scrollLeft) || 0; if (Math.abs(v) > Math.abs(left)) left = v; }
+        });
+        return Math.round(left / window.innerWidth);
+      }
+
+      function frame(t) {
+        var ai = activeIndex();
+        var gap = 42, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fields.forEach(function (cv) {
+          var rect = cv.getBoundingClientRect();
+          if (rect.width < 2) return;
+          if (cv.width !== Math.round(rect.width * dpr) || cv.height !== Math.round(rect.height * dpr)) {
+            cv.width = Math.round(rect.width * dpr);
+            cv.height = Math.round(rect.height * dpr);
+          }
+          var ctx = cv.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          ctx.fillStyle = accent;
+          var isActive = slides.indexOf(cv.closest('.slide')) === ai;
+          for (var y = gap / 2; y < rect.height; y += gap) {
+            for (var x = gap / 2; x < rect.width; x += gap) {
+              var wave, prox = 0;
+              if (isActive && !reduce) {
+                wave = Math.sin((x * 0.6 + y * 0.6) / 46 + t / 1100) * 0.5 + 0.5;
+                var dx = (rect.left + x) - pointer.x, dy = (rect.top + y) - pointer.y;
+                var d = Math.sqrt(dx * dx + dy * dy);
+                prox = Math.max(0, 1 - d / 230);
+              } else {
+                wave = 0.2;
+              }
+              var r = 1.3 + prox * 3.6 + wave * 0.8;
+              ctx.globalAlpha = Math.min(0.82, 0.12 + prox * 0.62 + wave * 0.06);
+              ctx.beginPath();
+              ctx.arc(x, y, r, 0, 6.2832);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+        });
+        if (!reduce) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    /* ── speaker notes module. Press N. ────────────────────────────────── */
+    (function () {
+      var slides = document.querySelectorAll('.slide');
+      var panel  = document.getElementById('notes-panel');
+      var label  = document.getElementById('np-label');
+      var bodyEl = document.getElementById('np-body');
+      var open   = false;
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function render(i) {
+        var s = slides[i];
+        if (!s) return;
+        label.textContent = 'Speaker notes · ' + pad(i + 1);
+        bodyEl.textContent = s.getAttribute('data-notes') || 'No notes for this slide.';
+      }
+      window.__odNotesSync = function (i) { if (open) render(i); };
+
+      function currentIndex() {
+        var left = 0;
+        [document.scrollingElement, document.documentElement, document.body].forEach(function (c) {
+          if (c) { var v = Number(c.scrollLeft) || 0; if (Math.abs(v) > Math.abs(left)) left = v; }
+        });
+        return Math.max(0, Math.min(slides.length - 1, Math.round(left / window.innerWidth)));
+      }
+      function toggle() {
+        open = !open;
+        panel.classList.toggle('open', open);
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if (open) render(currentIndex());
+      }
+      function onKey(e) {
+        if (e.defaultPrevented) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if (e.key === 'n' || e.key === 'N') { e.preventDefault(); toggle(); }
+      }
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+    })();
+  </script>
+</body>
+</html>

@@ -109,6 +109,12 @@ Vài ví dụ để bạn dễ chọn:
 | [21](21-do-luong-va-nhan-rong/README.md) | Đo hiệu quả và lan ra cả đội | Đo thời gian tiết kiệm được, xây playbook cho phòng, tránh 5 sai lầm khi nhân rộng | 60 phút |
 | [22](22-du-an-tot-nghiep/README.md) | Dự án tốt nghiệp: trợ lý cho vai trò của bạn | Ghép tất cả lại thành một trợ lý chạy được, có kho tri thức, kỹ năng, lịch chạy | 3 đến 5 giờ |
 
+## Slide trình bày
+
+Mỗi bài có một bộ slide HTML dùng để dạy trên lớp: [xem danh sách slide](slides/README.md).
+Mỗi bộ là một tệp độc lập, mở bằng trình duyệt là chạy. Dùng phím `→` `←` để chuyển slide,
+phím `N` để xem ghi chú người trình bày, và in ra PDF nếu cần bản phát tay.
+
 ## Phụ lục
 
 | Tài liệu | Dùng khi nào |
