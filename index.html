@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Agent cho người đi làm · Khoá học 23 bài</title>
+<meta name="description" content="Khoá học AI Agent cho dân văn phòng, 23 bài, trung lập với công cụ — áp dụng cho ChatGPT, Claude, Gemini, Copilot hoặc trợ lý AI nội bộ." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital@0;1&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:          #eceef1;  --surface:     #f6f7f9;
+    --paper-dk:    #0e1116;  --surface-dk:  #161b22;
+    --fg:          #11151b;  --fg-on-dk:    #e6eaf0;
+    --muted:       #5d6b7a;  --muted-on-dk: #8a97a6;
+    --border:      #d6dbe2;  --border-dk:   #232b35;
+    --accent:      #2f6bff;
+    --accent-soft: color-mix(in oklab, var(--accent), transparent 88%);
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-serif:   "Newsreader", Georgia, serif;
+    --font-body:    "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-mono:    "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --radius-sm: 8px; --radius-md: 14px;
+    --ease: cubic-bezier(.2,.7,0,1);
+    --maxw: 1180px;
+  }
+  * , *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px); }
+
+  /* ── header ─────────────────────────────────────────────── */
+  .hero { background: var(--paper-dk); color: var(--fg-on-dk); padding: clamp(56px, 9vw, 104px) 0 clamp(48px, 7vw, 84px); position: relative; overflow: hidden; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 2; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin: 0 0 20px; }
+  .eyebrow::before { content: ""; display: inline-block; width: 24px; height: 2px; background: var(--accent); vertical-align: middle; margin: -3px 12px 0 0; }
+  h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(40px, 6.4vw, 84px); line-height: .98; letter-spacing: -.04em; margin: 0 0 22px; max-width: 16ch; }
+  h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--accent); }
+  .sub { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.55; color: var(--muted-on-dk); max-width: 62ch; margin: 0; }
+  .meta { display: flex; gap: clamp(24px, 4vw, 56px); margin-top: clamp(32px, 4vw, 48px); flex-wrap: wrap; }
+  .meta div { display: flex; flex-direction: column; gap: 5px; }
+  .meta .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .meta .v { font-family: var(--font-display); font-weight: 500; font-size: clamp(16px, 1.5vw, 21px); }
+
+  /* ── notice ─────────────────────────────────────────────── */
+  .notice { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 0; }
+  .notice p { margin: 0; font-size: 15px; color: var(--muted); }
+  .notice b { color: var(--fg); font-weight: 600; }
+  kbd { font-family: var(--font-mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 2px 7px; color: var(--fg); }
+
+  /* ── parts ──────────────────────────────────────────────── */
+  main { padding: clamp(44px, 6vw, 76px) 0 clamp(64px, 8vw, 110px); }
+  .part { margin-bottom: clamp(40px, 5vw, 68px); }
+  .part-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .part-n { font-family: var(--font-mono); font-size: 12px; letter-spacing: .18em; color: var(--accent); }
+  .part-t { font-family: var(--font-display); font-weight: 600; font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -.02em; margin: 0; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: clamp(12px, 1.4vw, 18px); }
+  .card {
+    position: relative; display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 20px 22px 18px; overflow: hidden;
+    transition: transform .22s var(--ease), border-color .22s var(--ease), box-shadow .22s var(--ease);
+  }
+  .card::before { content: ""; position: absolute; top: 0; left: 0; width: 0; height: 2px; background: var(--accent); transition: width .3s var(--ease); }
+  .card:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--accent), transparent 55%); box-shadow: 0 10px 30px rgba(17,21,27,.07); }
+  .card:hover::before { width: 56px; }
+  .card-n { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; color: var(--accent); margin-bottom: 10px; }
+  .card-t { font-family: var(--font-display); font-weight: 600; font-size: 18.5px; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 8px; }
+  .card-d { font-size: 14.5px; color: var(--muted); margin: 0 0 16px; flex: 1; }
+  .card-f { display: flex; align-items: center; gap: 14px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; }
+  .go { color: var(--accent); font-weight: 500; }
+  .go::after { content: " →"; }
+  .doc { color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 1px; }
+  .doc:hover { color: var(--accent); border-color: var(--accent); }
+  .dur { margin-left: auto; color: var(--muted); }
+
+  /* ── extras ─────────────────────────────────────────────── */
+  .extras { background: var(--paper-dk); color: var(--fg-on-dk); padding: clamp(44px, 6vw, 76px) 0; }
+  .extras h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(24px, 3vw, 38px); letter-spacing: -.025em; margin: 0 0 8px; }
+  .extras h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--accent); }
+  .extras .sub2 { color: var(--muted-on-dk); margin: 0 0 30px; max-width: 60ch; }
+  .xgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; background: var(--border-dk); border: 1px solid var(--border-dk); border-radius: var(--radius-md); overflow: hidden; }
+  .x { background: var(--paper-dk); padding: 22px 22px; display: flex; flex-direction: column; gap: 7px; transition: background .22s var(--ease); }
+  .x:hover { background: var(--surface-dk); }
+  .x .xk { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .x .xt { font-family: var(--font-display); font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+  .x .xd { font-size: 13.5px; color: var(--muted-on-dk); }
+
+  /* ── footer ─────────────────────────────────────────────── */
+  footer { border-top: 1px solid var(--border); padding: 30px 0 44px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+  .brandmark { display: flex; align-items: center; gap: 9px; color: var(--fg); font-weight: 500; }
+  .sq { width: 10px; height: 10px; background: var(--accent); display: inline-block; }
+  .foot a { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; }
+    .meta { gap: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="eyebrow">Khoá học · 23 bài · Không cần biết code</p>
+    <h1>AI Agent cho người <em>đi làm</em></h1>
+    <p class="sub">Học cách giao việc thật cho một trợ lý AI biết tự làm: đọc tài liệu công ty, dựng báo cáo có biểu đồ, kiểm hộp thư, chạy việc định kỳ. Khoá học trung lập với công cụ — áp dụng được cho ChatGPT, Claude, Gemini, Copilot, hay trợ lý AI nội bộ của công ty bạn.</p>
+    <div class="meta">
+      <div><span class="k">Số bài</span><span class="v">23 bài học</span></div>
+      <div><span class="k">Hình thức</span><span class="v">Slide + tài liệu + quiz</span></div>
+      <div><span class="k">Đối tượng</span><span class="v">Dân văn phòng</span></div>
+      <div><span class="k">Yêu cầu</span><span class="v">Không cần lập trình</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="wrap">
+    <p><b>Cách dùng slide:</b> bấm vào một bài để mở bộ slide. Dùng <kbd>→</kbd> <kbd>←</kbd> để chuyển slide, <kbd>N</kbd> để xem ghi chú người trình bày, <kbd>Cmd/Ctrl</kbd>+<kbd>P</kbd> để in ra PDF. Mỗi bài có phần <b>quiz</b> ở gần cuối để tự kiểm tra.</p>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section class="part">
+    <div class="part-head"><span class="part-n">PHẦN 1</span><h2 class="part-t">Nền tảng — bắt buộc, không được bỏ</h2></div>
+    <div class="cards">
+      <a class="card" href="slides/00-chuan-bi/index.html">
+        <span class="card-n">BÀI 00</span><h3 class="card-t">Chuẩn bị và làm quen</h3>
+        <p class="card-d">Gửi yêu cầu đầu tiên, đặt ngôn ngữ và múi giờ, biết mình đang ở đâu trong ứng dụng.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">30 phút</span></span>
+      </a>
+      <a class="card" href="slides/01-agent-la-gi/index.html">
+        <span class="card-n">BÀI 01</span><h3 class="card-t">AI agent là gì, khác chatbot chỗ nào</h3>
+        <p class="card-d">Phân biệt hỏi đáp và giao việc; chấm điểm việc nào nên giao cho AI.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">45 phút</span></span>
+      </a>
+      <a class="card" href="slides/02-ban-do-cong-cu/index.html">
+        <span class="card-n">BÀI 02</span><h3 class="card-t">Bản đồ một công cụ AI agent</h3>
+        <p class="card-d">Các khối chức năng chung mà công cụ AI nào cũng có, và khi nào mở khối nào.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">45 phút</span></span>
+      </a>
+      <a class="card" href="slides/03-cach-ra-yeu-cau/index.html">
+        <span class="card-n">BÀI 03</span><h3 class="card-t">Cách ra yêu cầu cho ra kết quả dùng được</h3>
+        <p class="card-d">Công thức 5 thành phần, sáu kỹ thuật nâng cao, bảy lỗi phổ biến.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/04-giao-viec-thay-vi-hoi/index.html">
+        <span class="card-n">BÀI 04</span><h3 class="card-t">Giao việc thay vì hỏi</h3>
+        <p class="card-d">Mô tả kết quả cần có, định nghĩa hoàn thành, và mức tự chủ cho agent.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/05-ngu-canh-va-tep/index.html">
+        <span class="card-n">BÀI 05</span><h3 class="card-t">Cho agent đủ ngữ cảnh: tệp, ảnh, thư mục</h3>
+        <p class="card-d">Đính kèm tài liệu đúng cách, dùng thư mục dự án, và bản chuyển giao.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/06-cong-cu-va-minh-bach/index.html">
+        <span class="card-n">BÀI 06</span><h3 class="card-t">Agent dùng công cụ, và cách bạn kiểm tra nó</h3>
+        <p class="card-d">Xem lại các bước agent đã làm, biết nó tra ở đâu, chặn khi đi sai.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">45 phút</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head"><span class="part-n">PHẦN 2</span><h2 class="part-t">Làm cho agent biết chuyện của công ty bạn</h2></div>
+    <div class="cards">
+      <a class="card" href="slides/07-kho-tri-thuc/index.html">
+        <span class="card-n">BÀI 07</span><h3 class="card-t">Kho tri thức: dạy agent tài liệu công ty</h3>
+        <p class="card-d">Tạo kho, tải tài liệu, giới hạn cuộc trò chuyện vào kho, và đọc trích dẫn.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">75 phút</span></span>
+      </a>
+      <a class="card" href="slides/08-bo-nho/index.html">
+        <span class="card-n">BÀI 08</span><h3 class="card-t">Bộ nhớ: khỏi giải thích lại lần thứ mười</h3>
+        <p class="card-d">Viết hồ sơ cá nhân, thêm và xoá ghi nhớ, biết cái gì không nên cho nhớ.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/09-ky-nang/index.html">
+        <span class="card-n">BÀI 09</span><h3 class="card-t">Kỹ năng: đóng gói cách làm việc của bạn</h3>
+        <p class="card-d">Biến một câu trả lời tốt thành kỹ năng dùng lại, chia sẻ cho cả nhóm.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">75 phút</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head"><span class="part-n">PHẦN 3</span><h2 class="part-t">Tạo ra sản phẩm giao được cho người khác</h2></div>
+    <div class="cards">
+      <a class="card" href="slides/10-san-pham-tai-lieu/index.html">
+        <span class="card-n">BÀI 10</span><h3 class="card-t">Word, Excel, slide, PDF, website</h3>
+        <p class="card-d">Yêu cầu ra tệp thật, xem trước, chia sẻ; tài liệu tiếng Việt đúng chuẩn.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">75 phút</span></span>
+      </a>
+      <a class="card" href="slides/11-bieu-do-va-bao-cao/index.html">
+        <span class="card-n">BÀI 11</span><h3 class="card-t">Biểu đồ, sơ đồ và báo cáo có số</h3>
+        <p class="card-d">Vẽ sơ đồ quy trình, biểu đồ từ dữ liệu, và viết phần nhận xét.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">75 phút</span></span>
+      </a>
+      <a class="card" href="slides/12-email-va-tin-nhan/index.html">
+        <span class="card-n">BÀI 12</span><h3 class="card-t">Email và tin nhắn</h3>
+        <p class="card-d">Kiểm hộp thư bằng một câu, soạn nháp, hiểu "thay tôi" và "danh nghĩa bot".</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">75 phút</span></span>
+      </a>
+      <a class="card" href="slides/13-viec-va-du-an/index.html">
+        <span class="card-n">BÀI 13</span><h3 class="card-t">Việc, bảng nhiệm vụ và quản lý dự án</h3>
+        <p class="card-d">Dùng bảng nhiệm vụ, đồng bộ hệ thống công việc, để agent đề xuất kế hoạch.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/14-khong-gian-lam-viec/index.html">
+        <span class="card-n">BÀI 14</span><h3 class="card-t">Không gian: ghi chú và dữ liệu dùng chung</h3>
+        <p class="card-d">Tạo sổ ghi chú và bảng dữ liệu mà cả bạn và agent cùng sửa.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head"><span class="part-n">PHẦN 4</span><h2 class="part-t">Để agent tự chạy</h2></div>
+    <div class="cards">
+      <a class="card" href="slides/15-tu-dong-hoa-lich-tac-vu/index.html">
+        <span class="card-n">BÀI 15</span><h3 class="card-t">Lịch tác vụ: việc tự chạy mỗi ngày, mỗi tuần</h3>
+        <p class="card-d">Đặt tác vụ định kỳ, sửa, tạm dừng, và kiểm tra nó có chạy thật.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/16-viec-nhieu-buoc/index.html">
+        <span class="card-n">BÀI 16</span><h3 class="card-t">Việc lớn nhiều bước, nhiều trợ lý</h3>
+        <p class="card-d">Chia giai đoạn có chốt duyệt, theo dõi tác vụ chạy nền, chỉnh hướng giữa chừng.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/19-che-do-hoc/index.html">
+        <span class="card-n">BÀI 19</span><h3 class="card-t">Chế độ học: dạy agent từ nguồn của bạn</h3>
+        <p class="card-d">Cho agent học kênh chat, dự án, tài liệu; đặt lịch học và xét duyệt kết quả.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head"><span class="part-n">PHẦN 5</span><h2 class="part-t">Làm cho đúng và làm cho an toàn</h2></div>
+    <div class="cards">
+      <a class="card" href="slides/17-kiem-chung-va-tin-cay/index.html">
+        <span class="card-n">BÀI 17</span><h3 class="card-t">Kiểm chứng: khi nào agent nói sai</h3>
+        <p class="card-d">Quy tắc 3 lớp kiểm, sáu dạng sai điển hình, và cách bắt lỗi nhanh.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">75 phút</span></span>
+      </a>
+      <a class="card" href="slides/18-bao-mat-va-du-lieu/index.html">
+        <span class="card-n">BÀI 18</span><h3 class="card-t">Bảo mật, quyền và dữ liệu</h3>
+        <p class="card-d">Ba mức dữ liệu, được phép đưa gì vào đâu, và chia sẻ đúng phạm vi.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/20-chon-va-doi-cong-cu/index.html">
+        <span class="card-n">BÀI 20</span><h3 class="card-t">Chọn và chuyển giữa các công cụ AI</h3>
+        <p class="card-d">Việc nào hợp công cụ nào, chuyển việc qua lại, và giới hạn từng loại.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="part-head"><span class="part-n">PHẦN 6</span><h2 class="part-t">Nhân rộng và tốt nghiệp</h2></div>
+    <div class="cards">
+      <a class="card" href="slides/21-do-luong-va-nhan-rong/index.html">
+        <span class="card-n">BÀI 21</span><h3 class="card-t">Đo hiệu quả và lan ra cả đội</h3>
+        <p class="card-d">Đo thời gian tiết kiệm, xây playbook cho phòng, tránh 5 sai lầm khi nhân rộng.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">60 phút</span></span>
+      </a>
+      <a class="card" href="slides/22-du-an-tot-nghiep/index.html">
+        <span class="card-n">BÀI 22</span><h3 class="card-t">Dự án tốt nghiệp: trợ lý cho vai trò của bạn</h3>
+        <p class="card-d">Ghép tất cả thành một trợ lý chạy được: kho tri thức, kỹ năng, lịch chạy.</p>
+        <span class="card-f"><span class="go">Mở slide</span><span class="dur">3–5 giờ</span></span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<section class="extras">
+  <div class="wrap">
+    <h2>Tài liệu <em>đi kèm</em></h2>
+    <p class="sub2">Bản chữ đầy đủ của từng bài, hướng dẫn học, và các phụ lục tra cứu nhanh.</p>
+    <div class="xgrid">
+      <a class="x" href="STUDY_GUIDE.md"><span class="xk">Bắt đầu ở đây</span><span class="xt">Hướng dẫn học</span><span class="xd">Lộ trình theo mục tiêu, cách ôn 15 phút</span></a>
+      <a class="x" href="README.md"><span class="xk">Toàn cảnh</span><span class="xt">Mục lục khoá học</span><span class="xd">23 bài, chia theo 6 phần</span></a>
+      <a class="x" href="phu-luc/thu-vien-cau-lenh.md"><span class="xk">Phụ lục</span><span class="xt">Thư viện câu lệnh</span><span class="xd">Mẫu yêu cầu theo từng vai trò</span></a>
+      <a class="x" href="phu-luc/tu-dien-thuat-ngu.md"><span class="xk">Phụ lục</span><span class="xt">Từ điển thuật ngữ</span><span class="xd">Agent, prompt, ngữ cảnh, RAG, token…</span></a>
+      <a class="x" href="phu-luc/huong-dan-giang-vien.md"><span class="xk">Phụ lục</span><span class="xt">Hướng dẫn tổ chức lớp</span><span class="xd">Cho nhân sự và quản lý triển khai</span></a>
+      <a class="x" href="phu-luc/bang-tu-danh-gia.md"><span class="xk">Phụ lục</span><span class="xt">Bảng tự đánh giá</span><span class="xd">Kiểm sau mỗi phần xem đã nắm chưa</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brandmark"><span class="sq"></span>AI Agent · Người đi làm</span>
+    <span>23 bài · Slide + tài liệu + quiz</span>
+    <span><a href="https://github.com/ngocanhnckh/ai-agent-course">Mã nguồn trên GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+/* halftone dot-field in the hero — same visual language as the decks */
+(function () {
+  var cv = document.getElementById('dots');
+  if (!cv) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f6bff';
+  var pointer = { x: -9999, y: -9999 };
+  window.addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+  window.addEventListener('pointerout', function () { pointer.x = -9999; pointer.y = -9999; });
+
+  function frame(t) {
+    var rect = cv.getBoundingClientRect();
+    if (rect.width < 2) { requestAnimationFrame(frame); return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), gap = 42;
+    if (cv.width !== Math.round(rect.width * dpr) || cv.height !== Math.round(rect.height * dpr)) {
+      cv.width = Math.round(rect.width * dpr); cv.height = Math.round(rect.height * dpr);
+    }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.fillStyle = accent;
+    for (var y = gap / 2; y < rect.height; y += gap) {
+      for (var x = gap / 2; x < rect.width; x += gap) {
+        var wave = reduce ? 0.2 : (Math.sin((x * 0.6 + y * 0.6) / 46 + t / 1100) * 0.5 + 0.5), prox = 0;
+        if (!reduce) {
+          var dx = (rect.left + x) - pointer.x, dy = (rect.top + y) - pointer.y;
+          prox = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 230);
+        }
+        ctx.globalAlpha = Math.min(0.8, 0.1 + prox * 0.6 + wave * 0.06);
+        ctx.beginPath(); ctx.arc(x, y, 1.3 + prox * 3.4 + wave * 0.8, 0, 6.2832); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
