@@ -344,13 +344,19 @@
     .cmp--2 .cmp-row { grid-template-columns: 1fr 1.4fr; }
 
     /* ── layered stack (e.g. 3-layer defence / verification) ───────────── */
-    .layers { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1000px; margin-top: clamp(14px, 2vw, 28px); position: relative; z-index: 2; }
-    .layer { display: grid; grid-template-columns: 56px 1fr; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+    .layers { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 1000px; margin-top: clamp(12px, 1.6vw, 22px); position: relative; z-index: 2; }
+    .layer { display: grid; grid-template-columns: 54px 1fr; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
     .slide.dark .layer { border-color: var(--border-dk); background: var(--surface-dk); }
-    .layer-n { align-self: stretch; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 15px; color: var(--bg); background: var(--accent); }
-    .layer-b { padding: 16px 22px; }
-    .layer-b h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(16px, 1.5vw, 21px); margin: 0 0 4px; letter-spacing: -.01em; }
-    .layer-b p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .layer-n { align-self: stretch; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 14.5px; color: var(--bg); background: var(--accent); }
+    .layer-b { padding: 12px 20px; }
+    .layer-b h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.4vw, 20px); margin: 0 0 3px; letter-spacing: -.01em; line-height: 1.2; }
+    .layer-b p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+    /* short viewports / many rows: trim further */
+    @media (max-height: 780px) {
+      .layers { gap: 8px; }
+      .layer-b { padding: 10px 18px; }
+      .layer-b p { font-size: 13px; }
+    }
     .slide.dark .layer-b p { color: var(--muted-on-dk); }
     /* fade the accent down the stack: put class layer--2 / layer--3 on rows */
     .layer--2 .layer-n { background: color-mix(in oklab, var(--accent), transparent 40%); }
@@ -379,9 +385,12 @@
 
     /* ── checklist (definition of done / criteria) ─────────────────────── */
     .clist { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; width: 100%; max-width: 1040px; margin-top: clamp(16px, 2vw, 30px); position: relative; z-index: 2; }
-    .citem { display: grid; grid-template-columns: 26px 1fr; align-items: start; gap: 4px; font-size: 15.5px; line-height: 1.45; color: var(--fg); }
+    /* normal inline flow + absolute tick: stays correct no matter how many
+       child elements the slide author puts inside a .citem */
+    .citem { position: relative; padding-left: 26px; font-size: 15.5px; line-height: 1.45; color: var(--fg); }
     .slide.dark .citem { color: var(--fg-on-dk); }
-    .citem::before { content: "✓"; font-family: var(--font-mono); color: var(--accent); font-size: 15px; line-height: 1.5; }
+    .citem::before { content: "✓"; position: absolute; left: 0; top: 0; font-family: var(--font-mono); color: var(--accent); font-size: 15px; line-height: 1.45; }
+    .citem > span:empty { display: none; }
 
     /* ── callout (highlighted principle / warning) ─────────────────────── */
     .callout { width: 100%; max-width: 960px; margin-top: clamp(16px, 2vw, 30px); border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 20px 26px; position: relative; z-index: 2; }
@@ -407,6 +416,18 @@
     .slide.light .contact { color: var(--muted); }
     .accentlink { color: var(--accent); }
 
+    /* ── short viewports: reclaim vertical room so nothing is clipped ──── */
+    @media (max-height: 780px) {
+      .slide { padding-top: clamp(28px, 5vh, 56px); padding-bottom: clamp(58px, 9vh, 84px); }
+      .mock { padding: 18px 22px; font-size: 13.4px; line-height: 1.75; }
+      .callout { padding: 14px 20px; margin-top: clamp(12px, 1.5vw, 20px); }
+      .callout p { font-size: clamp(14px, 1.3vw, 17px); }
+      .formula .fname { padding: 10px 18px; }
+      .formula .fq { padding: 10px 18px; }
+      .kpis { margin-top: clamp(14px, 1.8vw, 26px); }
+      .clist { margin-top: clamp(12px, 1.6vw, 22px); }
+    }
+
     /* ── kit responsive collapse ───────────────────────────────────────── */
     @media (max-width: 900px) {
       .namegrid { grid-template-columns: repeat(2, 1fr); }
@@ -418,16 +439,25 @@
       .frow .fq { display: none; }
     }
 
-    /* ══ QUIZ — interactive self-check, tokens only, height-safe ═══════ */
-    .quiz { width: 100%; max-width: 1080px; margin-top: clamp(12px, 1.8vw, 24px); display: flex; flex-direction: column; gap: clamp(10px, 1.3vw, 16px); position: relative; z-index: 2; }
-    .q { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); padding: 15px 20px 14px; transition: border-color .25s var(--ease); }
+    /* ══ QUIZ — interactive self-check, tokens only ════════════════════
+       Height budget matters: this slide GROWS when the learner answers
+       (each .q-why expands). Metrics below keep 3 questions + 3 revealed
+       explanations inside the slide at 1280×800.                        */
+    .slide[data-screen-label$="Quiz"] .h-md {
+      font-size: clamp(23px, 2.5vw, 33px); line-height: 1.1; margin-bottom: 12px; max-width: 26ch;
+    }
+    .slide[data-screen-label$="Quiz"] .eyebrow { margin-bottom: 14px; }
+    .slide[data-screen-label$="Quiz"] .rail { margin-bottom: 12px; }
+
+    .quiz { width: 100%; max-width: 1080px; margin-top: clamp(6px, 0.9vw, 12px); display: flex; flex-direction: column; gap: 9px; position: relative; z-index: 2; }
+    .q { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); padding: 11px 17px 10px; transition: border-color .25s var(--ease); }
     .slide.dark .q { border-color: var(--border-dk); background: var(--surface-dk); }
-    .q-text { margin: 0 0 11px; font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.3; letter-spacing: -.01em; }
-    .q-text .qn { font-family: var(--font-mono); font-weight: 400; font-size: .78em; color: var(--accent); margin-right: 9px; }
-    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .q-text { margin: 0 0 8px; font-family: var(--font-display); font-weight: 600; font-size: clamp(14px, 1.2vw, 17px); line-height: 1.28; letter-spacing: -.01em; }
+    .q-text .qn { font-family: var(--font-mono); font-weight: 400; font-size: .8em; color: var(--accent); margin-right: 8px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 7px; }
     .opt {
-      font-family: var(--font-body); font-size: 14px; line-height: 1.35; text-align: left;
-      padding: 9px 15px; border-radius: var(--radius-sm); cursor: pointer;
+      font-family: var(--font-body); font-size: 13.2px; line-height: 1.3; text-align: left;
+      padding: 7px 13px; border-radius: var(--radius-sm); cursor: pointer;
       border: 1px solid var(--border); background: var(--bg); color: var(--fg);
       transition: border-color .18s var(--ease), background .18s var(--ease), color .18s var(--ease);
     }
@@ -439,24 +469,32 @@
     .opt.is-miss  { border-color: var(--accent); color: var(--accent); }
     .q-why {
       margin: 0; max-height: 0; overflow: hidden; opacity: 0;
-      font-size: 13.5px; line-height: 1.5; color: var(--muted);
+      font-size: 12.6px; line-height: 1.45; color: var(--muted);
       border-left: 2px solid var(--accent); padding-left: 0;
       transition: max-height .3s var(--ease), opacity .3s var(--ease), margin .3s var(--ease), padding .3s var(--ease);
     }
     .slide.dark .q-why { color: var(--muted-on-dk); }
-    .q.answered .q-why { max-height: 140px; opacity: 1; margin-top: 12px; padding-left: 13px; }
+    .q.answered .q-why { max-height: 72px; opacity: 1; margin-top: 9px; padding-left: 11px; }
     .q-why b { color: var(--accent); font-weight: 500; }
 
     /* score pill */
     .quiz-score {
-      margin-top: clamp(10px, 1.4vw, 18px); align-self: flex-start;
-      font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
-      color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius-pill); padding: 8px 18px;
+      margin-top: 10px; align-self: flex-start;
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius-pill); padding: 6px 16px;
       transition: color .25s var(--ease), border-color .25s var(--ease);
     }
     .slide.dark .quiz-score { color: var(--muted-on-dk); border-color: var(--border-dk); }
     .quiz-score.done { color: var(--accent); border-color: var(--accent); border-style: solid; }
 
+    /* short viewports: trim further so nothing is ever clipped */
+    @media (max-height: 780px) {
+      .q { padding: 9px 15px 8px; }
+      .quiz { gap: 7px; }
+      .q-text { font-size: 14px; margin-bottom: 7px; }
+      .opt { font-size: 12.8px; padding: 6px 12px; }
+      .q.answered .q-why { max-height: 60px; margin-top: 7px; }
+    }
     @media (max-width: 700px) {
       .opts { flex-direction: column; }
       .opt { width: 100%; }
@@ -685,7 +723,7 @@
     </div>
   </section>
 
-  <section class="slide hero dark center" data-section="Mang về" data-screen-label="11 Close"
+  <section class="slide hero dark center" data-section="Mang về" data-screen-label="12 Close"
     data-notes="Chốt bài. Nói trong trò chuyện để tạo, vào Lịch tác vụ để quản lý. Chưa nhận được kết quả thật thì tác vụ chưa xong. Kiểm cả lần chạy theo lịch đầu tiên. Giữ một sổ theo dõi và mỗi tháng kiểm lại — tác vụ chết âm thầm là chuyện thật. Bài tiếp theo: việc lớn nhiều bước, nhiều trợ lý.">
     <canvas class="field" aria-hidden="true"></canvas>
     <p class="eyebrow reveal" style="--d:0">Mang về · Bài tiếp theo</p>
